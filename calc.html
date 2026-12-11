@@ -3,111 +3,255 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>計算ページ｜はりの実験室</title>
-<meta name="description" content="支点と荷重を置いて、反力・曲げモーメント・せん断力・たわみを計算する材料力学の学習用ツール。">
+<title>梁（はり）のたわみ計算｜はりの実験室</title>
+<meta name="description" content="荷重や支点の位置を変えて、梁の曲がり方・反力・曲げモーメント・せん断力を確認できる無料の学習用シミュレーター。">
 <style>
-:root{--ink:#1c2733;--muted:#5b6b7a;--line:#d8e0e8;--accent:#2563eb;--bg:#f6f8fa;--card:#fff}
+:root{
+  --bg:#0a1626; --card:#10203a; --card2:#0d1b31; --panel:#081120;
+  --line:#2b4a73; --ink:#eaf2fb; --muted:#9db8d2;
+  --mint:#3ee6c4; --pink:#ff6b9d; --blue:#4da3ff; --purple:#b388ff; --orange:#ffa53e;
+  --sel-bg:#cfe6ff; --sel-ink:#0a1626;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
-header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px}
-header h1{font-size:20px;margin:0}
-header p{margin:4px 0 0;color:var(--muted);font-size:13px}
-main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h2{font-size:16px;margin:0 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-input,select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:0}
-input[type=number]{width:110px}
-button{font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
-button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.small{padding:5px 12px;font-size:13px}
-.item{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
-.item .del{margin-left:auto}
-svg{width:100%;height:auto;display:block}
-.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.result div{background:var(--bg);border-radius:10px;padding:10px}
-.result b{display:block;font-size:18px}
-.result span{font-size:12px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted)}
-.error{color:#b91c1c;font-weight:600}
-footer{max-width:880px;margin:0 auto;padding:8px 16px 32px;color:var(--muted);font-size:13px}
-a{color:var(--accent)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.65}
+main{max-width:920px;margin:0 auto;padding:16px 14px 8px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+button{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;min-height:48px;padding:8px 14px;cursor:pointer}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+button.selected{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg);font-weight:700}
+select,input[type=number]{font:inherit;color:var(--ink);background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+input[type=range]{accent-color:var(--blue);width:100%;min-height:32px}
+a{color:var(--blue)}
+/* ヘッダー */
+.topbar{display:flex;align-items:center;gap:12px;max-width:920px;margin:0 auto;padding:16px 14px 0}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#2f7fe0,#1756a8);
+  display:grid;place-items:center;flex:none}
+.topbar .site{font-size:20px;font-weight:800;letter-spacing:.04em}
+.pill{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:6px 16px;
+  color:var(--muted);font-size:14px;background:var(--card)}
+.hero{max-width:920px;margin:0 auto;padding:18px 14px 2px}
+.eyebrow{color:var(--mint);letter-spacing:.35em;font-size:13px;font-weight:700;margin:0}
+.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 8px;line-height:1.25}
+.hero p{color:var(--muted);margin:0;max-width:46em}
+/* プリセット */
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.presets button{font-size:16px;font-weight:700}
+/* モデルファイル */
+.filebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filebtns .wide{grid-column:1/-1}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.copied{color:var(--mint);font-size:13px;margin-left:8px}
+/* 図カード */
+.diagram-card{position:sticky;top:8px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.diagram-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.maxdefl{font-size:17px}
+.maxdefl b{color:var(--mint);font-size:24px;font-variant-numeric:tabular-nums}
+.diagram-head .spacer{flex:1}
+.diagram-head button{min-height:44px}
+.diagram-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.diagram-wrap svg{display:block;width:100%;height:auto}
+.diagram-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:13px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.scalebox{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.warning{color:var(--orange);font-weight:700;margin:10px 0 0}
+.error{color:var(--orange);font-weight:700;margin:10px 0 0}
+.chip{cursor:pointer}
+.chip rect{fill:#132a4a;stroke:var(--blue);stroke-width:1.4}
+.chip text{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.chip.sel rect{stroke:var(--orange);stroke-width:2.6}
+/* 編集カード */
+.edit-head{display:flex;align-items:center;gap:10px}
+.edit-head h2{margin:0;font-size:20px}
+.edit-head button{margin-left:auto;min-height:44px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tabs button{padding:8px 4px;font-weight:700}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card2)}
+.item.highlight{border-color:var(--sel-bg);box-shadow:0 0 0 2px rgba(207,230,255,.35)}
+.item-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.item-head .name{font-weight:800;margin-right:4px}
+.item-head button{min-height:44px}
+.item-head .del{margin-left:auto;color:var(--pink)}
+.addbtn{width:100%;border-style:dashed;font-weight:700}
+/* 数値コントロール */
+.ctl{padding:10px 0 4px;border-top:1px solid rgba(43,74,115,.55)}
+.ctl:first-of-type{border-top:none}
+.ctl-top{display:flex;align-items:center;gap:10px}
+.ctl-top label{color:var(--muted);font-size:14px}
+.valchip{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:2px 12px;color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.ctl-row{display:grid;grid-template-columns:1fr 48px 108px 48px;gap:8px;align-items:center}
+.ctl-row .pm{min-height:48px;font-size:20px;padding:0}
+.ctl-row .numwrap{display:flex;align-items:center;gap:4px}
+.ctl-row input[type=number]{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.ctl-row .unit{color:var(--muted);font-size:13px;white-space:nowrap}
+.materials{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.materials button{min-height:44px}
+.iz{color:var(--muted);margin:12px 0 0;font-variant-numeric:tabular-nums}
+.iz b{color:var(--mint)}
+/* アコーディオン */
+details.card{padding:0;overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;padding:16px;font-weight:800;font-size:17px;
+  display:flex;align-items:center;gap:10px;min-height:56px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"＋";margin-left:auto;color:var(--blue);font-size:20px}
+details.card[open]>summary::after{content:"−"}
+details .body{padding:0 16px 16px;color:var(--ink)}
+details .body p{margin:8px 0}
+.subcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.subcard h3{margin:0 0 8px;font-size:16px}
+.big{color:var(--mint);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}
+.chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.chartwrap svg{display:block;width:100%;height:auto}
+table.formula{border-collapse:collapse;width:100%;margin:10px 0}
+table.formula th,table.formula td{border:1px solid var(--line);padding:8px;text-align:left;font-size:14px}
+footer{max-width:920px;margin:0 auto;padding:10px 14px 36px;color:var(--muted);font-size:13px}
+@media (max-width:520px){
+  .ctl-row{grid-template-columns:1fr 44px 96px 44px}
+  .tabs button{font-size:14px}
+  .presets button{font-size:15px;padding:8px 4px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .presets,.filebtns,.tabs,.addbtn,.diagram-head button,.scalebox{display:none}
+  .card,details.card{border-color:#999;background:#fff}
+  .diagram-card{position:static;box-shadow:none}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>はりの実験室｜計算ページ</h1>
-<p>支点と荷重を置いて、反力・曲げモーメント・せん断力・たわみを確かめる学習用ツールです。実際の構造設計や安全判断には使用しないでください。</p>
+<header class="topbar">
+  <div class="logo" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 12 H27" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M3 12 Q15 24 27 12" fill="none" stroke="#3ee6c4" stroke-width="3" stroke-linecap="round"/><path d="M7 24 l3-5 3 5 z M17 24 l3-5 3 5 z" fill="#cfe6ff"/></svg>
+  </div>
+  <div class="site">はりの実験室</div>
+  <div class="pill">学習用</div>
 </header>
+<div class="hero">
+  <p class="eyebrow">BEAM LAB</p>
+  <h1>梁（はり）のたわみ計算</h1>
+  <p>橋や棚のような身近な題材で、荷重や支点の位置を変えながら、梁の曲がり方（たわみ）・支点反力・曲げモーメント・せん断力をその場で確認できる、無料の学習用シミュレーターです。</p>
+</div>
+
 <main>
-<section class="card">
-<h2>プリセット</h2>
-<div class="row">
-<button data-preset="ss-point">単純支持・中央集中荷重</button>
-<button data-preset="ss-uniform">単純支持・等分布荷重</button>
-<button data-preset="cant-point">片持ち・先端集中荷重</button>
-<button data-preset="cant-uniform">片持ち・等分布荷重</button>
-</div>
-</section>
+  <section class="presets" aria-label="プリセット">
+    <button type="button" data-preset="bridge">橋みたいに</button>
+    <button type="button" data-preset="shelf">棚みたいに</button>
+    <button type="button" data-preset="snow">雪をのせる</button>
+  </section>
 
-<section class="card">
-<h2>はりと材料・断面</h2>
-<div class="row">
-<label>長さ L (m)<input type="number" id="L" step="0.1" min="0.1" value="2"></label>
-<label>ヤング率 E (GPa)<input type="number" id="E" step="1" min="1" value="200"></label>
-<label>断面形状
-<select id="shape">
-<option value="rectangle">長方形</option>
-<option value="circle">円形</option>
-<option value="pipe">パイプ</option>
-<option value="h">H形</option>
-</select></label>
-<span id="dims" class="row"></span>
-</div>
-<p class="note" id="section-info"></p>
-</section>
+  <section class="card" aria-label="モデルファイル">
+    <div class="filebtns">
+      <button type="button" id="save-json">JSONを保存</button>
+      <button type="button" id="open-json">JSONを開く</button>
+      <button type="button" id="share-link" class="wide">条件の共有リンクを作る</button>
+    </div>
+    <input type="file" id="json-file" accept=".json,application/json" hidden>
+    <p class="note">モデルはこのタブのメモリだけで処理します。タブを閉じる前にJSONを保存してください。<span class="copied" id="copied"></span></p>
+  </section>
 
-<section class="card">
-<h2>支点</h2>
-<div id="supports"></div>
-<button class="small" id="add-support">支点を追加</button>
-</section>
+  <section class="card diagram-card" aria-label="梁の図">
+    <div class="diagram-head">
+      <div class="maxdefl">最大たわみ <b id="max-defl">—</b> mm</div>
+      <div class="spacer"></div>
+      <button type="button" id="goto-details">詳しい結果</button>
+      <button type="button" id="toggle-diagram">図を畳む</button>
+    </div>
+    <div id="diagram-body">
+      <div class="diagram-wrap" id="diagram"></div>
+      <p class="warning" id="warn-scale" hidden>たわみが表示範囲を超えています。目盛りを大きくしてください。</p>
+      <p class="warning" id="warn-uplift" hidden>下向きの反力（浮き上がり）が生じています。単純支持では梁が支点から離れる条件です。</p>
+      <p class="error" id="calc-error" hidden></p>
+      <div class="diagram-foot">
+        <div class="legend" id="legend"></div>
+        <label class="scalebox">たわみの目盛り
+          <select id="scale">
+            <option value="auto">自動</option>
+            <option value="0.1">±0.1 mm</option>
+            <option value="1">±1 mm</option>
+            <option value="10">±10 mm</option>
+            <option value="100">±100 mm</option>
+            <option value="1000">±1000 mm</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
 
-<section class="card">
-<h2>荷重</h2>
-<div id="loads"></div>
-<div class="row">
-<button class="small" data-add-load="point">集中荷重を追加</button>
-<button class="small" data-add-load="uniform">等分布荷重を追加</button>
-<button class="small" data-add-load="moment">集中モーメントを追加</button>
-</div>
-<p class="note">集中荷重・等分布荷重は下向きを正、集中モーメントは時計回りを正とします。位置は左端からの距離 (m) です。</p>
-</section>
+  <section class="card" aria-label="編集">
+    <div class="edit-head">
+      <h2>はりを変える</h2>
+      <button type="button" id="undo" disabled>ひとつ戻す</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="loads" role="tab">荷重</button>
+      <button type="button" data-tab="supports" role="tab">支点</button>
+      <button type="button" data-tab="nodes" role="tab">節点</button>
+      <button type="button" data-tab="section" role="tab">断面・材質</button>
+    </div>
+    <div id="length-ctl"></div>
+    <p class="note">長さを変えると、荷重・支点・節点の位置も同じ割合で動きます。符号の約束：力は＋が下向き、集中モーメントは＋が時計回りです。位置は左端からの距離です。</p>
+    <div id="tab-body" style="margin-top:14px"></div>
+  </section>
 
-<section class="card">
-<h2>結果</h2>
-<p class="error" id="error"></p>
-<div class="result" id="results"></div>
-</section>
+  <details class="card" id="details">
+    <summary>詳しい結果・計算書</summary>
+    <div class="body" id="details-body"></div>
+  </details>
 
-<section class="card"><h2>たわみ図（自動スケール）</h2><div id="chart-deflection"></div></section>
-<section class="card"><h2>曲げモーメント図</h2><div id="chart-moment"></div></section>
-<section class="card"><h2>せん断力図</h2><div id="chart-shear"></div></section>
+  <details class="card">
+    <summary>結果の見方：身近な例で確かめる</summary>
+    <div class="body">
+      <p><b>たわみ</b>は、荷重で梁がどれだけ曲がって沈むかです。橋の真ん中に立つと、足の下がわずかに沈むのと同じ現象で、図では見やすいように誇張して描いています。</p>
+      <p><b>支点反力</b>は、支点が梁を押し返す力です。棚板の片端を壁に固定し、先端に本を置くと、壁際では上向きの力と、回転を止めるモーメント（回転反力）の両方が働きます。</p>
+      <p><b>曲げモーメント</b>は梁の内部で曲げようとする力の大きさで、大きい場所ほど材料の上側と下側が強く引っ張られ・押されます。<b>せん断力</b>は、梁をずらして切ろうとする内部の力です。</p>
+      <p>試し方：プリセット「橋みたいに」で荷重の位置を支点へ近づけると、その側の反力が大きくなります。「棚みたいに」で荷重を2倍にすると、たわみもほぼ2倍になります。断面の高さを少し増やすと、たわみがぐっと減ることも確かめられます。</p>
+    </div>
+  </details>
 
-<section class="card">
-<h2>条件の保存・読み込み</h2>
-<div class="row">
-<button id="save-json">JSONで保存</button>
-<label>JSONを開く<input type="file" id="load-json" accept=".json,application/json"></label>
-</div>
-</section>
+  <details class="card">
+    <summary>この計算で分かること・分からないこと</summary>
+    <div class="body">
+      <p>分かること：支点反力、曲げモーメントとせん断力の分布、たわみの形と最大値、断面二次モーメントIと断面係数Z、最大曲げ応力の目安。</p>
+      <p>前提：線形弾性・微小変形・一様断面の梁として計算します。梁自身の重さ（自重）は含みません。節点は図上の目印で、計算結果には影響しません。</p>
+      <p>分からないこと：ねじれ、座屈、破壊、接合部の緩み、材料のばらつき、長期の変形（クリープ）などは扱いません。大きな荷重で材料が降伏するような条件でも、計算は弾性のまま直線的に伸びていきます。</p>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>利用上の注意とモデル情報の取り扱い</summary>
+    <div class="body">
+      <p>本ツールは学習用です。実際の構造設計や安全判断には使用しないでください。計算結果の正確さは保証しません。</p>
+      <p>計算はすべてブラウザ内だけで行われ、入力した条件がサーバーへ送信されることはありません。JSONファイルはあなたの端末に保存されます。</p>
+      <p>「条件の共有リンク」は、URLの # 以降に条件を埋め込んだリンクを作ります。リンクを渡した相手は同じ条件を開けますが、URL自体に条件が見える形で入ります。</p>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>代表的な公式で手計算する</summary>
+    <div class="body">
+      <table class="formula">
+        <tr><th>ケース</th><th>最大たわみ</th><th>最大モーメント</th></tr>
+        <tr><td>単純支持・中央集中荷重</td><td>PL³/(48EI)</td><td>PL/4（中央）</td></tr>
+        <tr><td>片持ち・自由端集中荷重</td><td>PL³/(3EI)</td><td>PL（固定端）</td></tr>
+      </table>
+      <p class="muted">記号：P＝集中荷重、L＝梁の長さ、E＝ヤング率、I＝断面二次モーメント。長方形断面（幅b×高さh）では I＝bh³/12 です。プリセット「橋みたいに」「棚みたいに」はこの公式とそのまま比べられます。</p>
+    </div>
+  </details>
 </main>
+
 <footer>
-<p><a href="./">はりの実験室 トップへ戻る</a></p>
-<p>本サイトは学習・理解のためのツールです。計算は線形弾性・微小変形などの前提に基づく近似です。実際の構造物の設計、施工、安全判断には使用しないでください。</p>
-<p>© はりの実験室</p>
+  <p><a href="./">はりの実験室 トップへ戻る</a></p>
+  <p>本サイトは学習・理解のためのツールです。計算は線形弾性・微小変形などの前提に基づく近似です。実際の構造物の設計、施工、安全判断には使用しないでください。</p>
+  <p>© はりの実験室</p>
 </footer>
+
 <script>
 // はりの実験室 計算コア（線形弾性・微小変形・オイラー＝ベルヌーイはり）
 // 剛性法。符号: x は左端から右向き、たわみ v は上向き正、荷重は下向き正で入力。
@@ -305,6 +449,11 @@ a{color:var(--accent)}
       var di = dims.D - 2 * dims.t;
       return Math.PI * (Math.pow(dims.D, 4) - Math.pow(di, 4)) / 64;
     }
+    if (shape === 'square-pipe') {
+      // 角パイプ: 幅b × 高さh × 肉厚t
+      var bi = dims.b - 2 * dims.t, hi = dims.h - 2 * dims.t;
+      return (dims.b * Math.pow(dims.h, 3) - bi * Math.pow(hi, 3)) / 12;
+    }
     if (shape === 'h') {
       // H形: 全高H, フランジ幅B, ウェブ厚tw, フランジ厚tf（近似: 3枚の長方形）
       var H = dims.H, B = dims.B, tw = dims.tw, tf = dims.tf;
@@ -322,156 +471,715 @@ a{color:var(--accent)}
 
 </script>
 <script>
-(function(){
-'use strict';
-var $=function(id){return document.getElementById(id)};
-var dimDefs={
- rectangle:[['b','幅 b (mm)',50],['h','高さ h (mm)',80]],
- circle:[['d','直径 d (mm)',60]],
- pipe:[['D','外径 D (mm)',60],['t','肉厚 t (mm)',4]],
- h:[['H','全高 H (mm)',200],['B','フランジ幅 B (mm)',100],['tw','ウェブ厚 tw (mm)',5.5],['tf','フランジ厚 tf (mm)',8]]
-};
-var state={supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'point',P:1,x:1}]};
-
-function renderDims(){
- var shape=$('shape').value;
- $('dims').innerHTML=dimDefs[shape].map(function(d){
-  return '<label>'+d[1]+'<input type="number" step="any" min="0" data-dim="'+d[0]+'" value="'+d[2]+'"></label>';
- }).join('');
- bindInputs();
-}
-function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
-function collect(){
- var dims={};
- document.querySelectorAll('[data-dim]').forEach(function(el){dims[el.dataset.dim]=num(el.value)});
- return {L:num($('L').value),E:num($('E').value),shape:$('shape').value,dims:dims,
-  supports:state.supports,loads:state.loads};
-}
-function renderSupports(){
- $('supports').innerHTML=state.supports.map(function(s,i){
-  return '<div class="item"><label>種類<select data-sup-type="'+i+'">'
-   +'<option value="simple"'+(s.type==='simple'?' selected':'')+'>単純支持</option>'
-   +'<option value="fixed"'+(s.type==='fixed'?' selected':'')+'>固定</option></select></label>'
-   +'<label>位置 x (m)<input type="number" step="any" data-sup-x="'+i+'" value="'+s.x+'"></label>'
-   +'<button class="small del" data-sup-del="'+i+'">削除</button></div>';
- }).join('')||'<p class="note">支点がありません。</p>';
- bindInputs();
-}
-function renderLoads(){
- $('loads').innerHTML=state.loads.map(function(ld,i){
-  var h='<div class="item"><b>'+({point:'集中荷重',uniform:'等分布荷重',moment:'集中モーメント'})[ld.type]+'</b>';
-  if(ld.type==='point')h+='<label>P (kN)<input type="number" step="any" data-load="'+i+':P" value="'+ld.P+'"></label><label>位置 x (m)<input type="number" step="any" data-load="'+i+':x" value="'+ld.x+'"></label>';
-  if(ld.type==='uniform')h+='<label>w (kN/m)<input type="number" step="any" data-load="'+i+':w" value="'+ld.w+'"></label><label>開始 x1 (m)<input type="number" step="any" data-load="'+i+':x1" value="'+ld.x1+'"></label><label>終了 x2 (m)<input type="number" step="any" data-load="'+i+':x2" value="'+ld.x2+'"></label>';
-  if(ld.type==='moment')h+='<label>M (kN·m)<input type="number" step="any" data-load="'+i+':M" value="'+ld.M+'"></label><label>位置 x (m)<input type="number" step="any" data-load="'+i+':x" value="'+ld.x+'"></label>';
-  h+='<button class="small del" data-load-del="'+i+'">削除</button></div>';
-  return h;
- }).join('')||'<p class="note">荷重がありません。</p>';
- bindInputs();
-}
-function chart(el,samples,key,unit,color){
- var W=760,H=220,pad=36;
- var xs=samples.map(function(s){return s.x}),ys=samples.map(function(s){return s[key]});
- var xmax=Math.max.apply(null,xs),ymax=Math.max.apply(null,ys.map(Math.abs))||1;
- var X=function(x){return pad+(W-2*pad)*x/xmax};
- var Y=function(y){return H/2-(H/2-pad)*y/ymax};
- var pts=samples.map(function(s){return X(s.x).toFixed(1)+','+Y(s[key]).toFixed(1)}).join(' ');
- var area=pad+','+(H/2)+' '+pts+' '+(W-pad)+','+(H/2);
- el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img">'
-  +'<polygon points="'+area+'" fill="'+color+'" opacity="0.15"></polygon>'
-  +'<line x1="'+pad+'" y1="'+(H/2)+'" x2="'+(W-pad)+'" y2="'+(H/2)+'" stroke="#94a3b8"></line>'
-  +'<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5"></polyline>'
-  +'<text x="'+pad+'" y="18" font-size="13" fill="#5b6b7a">最大 '+ymax.toPrecision(3)+' '+unit+'</text>'
-  +'<text x="'+pad+'" y="'+(H-8)+'" font-size="13" fill="#5b6b7a">0</text>'
-  +'<text x="'+(W-pad-30)+'" y="'+(H-8)+'" font-size="13" fill="#5b6b7a">L='+xmax+' m</text></svg>';
-}
-function fmt(v,d){return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
-function calc(){
- var c=collect();
- $('error').textContent='';
- try{
-  var I=BeamSolver.sectionI(c.shape,c.dims);
-  var EI=c.E*1e6*I*1e-12;
-  var depth=c.shape==='rectangle'?c.dims.h:c.shape==='circle'?c.dims.d:c.shape==='pipe'?c.dims.D:c.dims.H;
-  var Z=I/(depth/2);
-  $('section-info').textContent='断面二次モーメント I = '+I.toExponential(3)+' mm⁴、断面係数 Z = '+Z.toExponential(3)+' mm³、EI = '+fmt(EI,1)+' kN·m²';
-  var r=BeamSolver.solveBeam({L:c.L,EI:EI,supports:c.supports,loads:c.loads});
-  var cards=r.reactions.map(function(rc){
-   var t='<div><span>支点反力（x='+rc.x+' m、'+(rc.type==='fixed'?'固定':'単純')+'）</span><b>'+fmt(rc.R,3)+' kN</b>';
-   if(rc.type==='fixed')t+='<span>固定端モーメント '+fmt(rc.M,3)+' kN·m</span>';
-   return t+'</div>';
-  });
-  cards.push('<div><span>最大曲げモーメント（x='+fmt(r.maxMoment.x,2)+' m）</span><b>'+fmt(r.maxMoment.value,3)+' kN·m</b></div>');
-  cards.push('<div><span>最大せん断力（x='+fmt(r.maxShear.x,2)+' m）</span><b>'+fmt(r.maxShear.value,3)+' kN</b></div>');
-  cards.push('<div><span>最大たわみ（x='+fmt(r.maxDeflection.x,2)+' m、下向き正）</span><b>'+fmt(-r.maxDeflection.value*1000,3)+' mm</b></div>');
-  var sigma=Math.abs(r.maxMoment.value)*1e6/Z;
-  cards.push('<div><span>最大曲げ応力（参考値）</span><b>'+fmt(sigma,1)+' N/mm²</b></div>');
-  $('results').innerHTML=cards.join('');
-  var defl=r.samples.map(function(s){return{x:s.x,v:-s.v*1000}});
-  chart($('chart-deflection'),defl,'v','mm','#2563eb');
-  chart($('chart-moment'),r.samples,'M','kN·m','#dc2626');
-  chart($('chart-shear'),r.samples,'V','kN','#059669');
- }catch(e){
-  $('results').innerHTML='';
-  $('error').textContent=e.message==='unstable'
-   ?'支点条件が不安定で計算できません。支点の種類と位置を確認してください（例：単純支持1つだけでは回転を止められません）。'
-   :'入力値を確認してください。';
- }
-}
-function bindInputs(){
- document.querySelectorAll('input,select').forEach(function(el){
-  el.oninput=el.onchange=function(){
-   if(el.dataset.supType!==undefined&&el.dataset.supType!==null&&el.hasAttribute('data-sup-type'))state.supports[+el.dataset.supType].type=el.value;
-   if(el.hasAttribute('data-sup-x'))state.supports[+el.dataset.supX].x=num(el.value);
-   if(el.hasAttribute('data-load')){var p=el.dataset.load.split(':');state.loads[+p[0]][p[1]]=num(el.value)}
-   calc();
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+  var fmt = function (v, d) {
+    if (!isFinite(v)) return '—';
+    var s = v.toFixed(d);
+    return s === '-0.' + '0'.repeat(d) ? (0).toFixed(d) : s;
   };
- });
- document.querySelectorAll('[data-sup-del]').forEach(function(b){b.onclick=function(){state.supports.splice(+b.dataset.supDel,1);renderSupports();calc()}});
- document.querySelectorAll('[data-load-del]').forEach(function(b){b.onclick=function(){state.loads.splice(+b.dataset.loadDel,1);renderLoads();calc()}});
-}
-$('shape').addEventListener('change',function(){renderDims();calc()});
-$('add-support').addEventListener('click',function(){state.supports.push({type:'simple',x:num($('L').value)});renderSupports();calc()});
-document.querySelectorAll('[data-add-load]').forEach(function(b){
- b.addEventListener('click',function(){
-  var L=num($('L').value),t=b.dataset.addLoad;
-  if(t==='point')state.loads.push({type:'point',P:1,x:L/2});
-  if(t==='uniform')state.loads.push({type:'uniform',w:1,x1:0,x2:L});
-  if(t==='moment')state.loads.push({type:'moment',M:1,x:L/2});
-  renderLoads();calc();
- });
-});
-var presets={
- 'ss-point':{supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'point',P:1,x:1}]},
- 'ss-uniform':{supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'uniform',w:1,x1:0,x2:2}]},
- 'cant-point':{supports:[{type:'fixed',x:0}],loads:[{type:'point',P:1,x:2}]},
- 'cant-uniform':{supports:[{type:'fixed',x:0}],loads:[{type:'uniform',w:1,x1:0,x2:2}]}
-};
-document.querySelectorAll('[data-preset]').forEach(function(b){
- b.addEventListener('click',function(){
-  $('L').value=2;
-  state=JSON.parse(JSON.stringify(presets[b.dataset.preset]));
-  renderSupports();renderLoads();calc();
- });
-});
-$('save-json').addEventListener('click',function(){
- var blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hari-lab-condition.json';a.click();
- URL.revokeObjectURL(a.href);
-});
-$('load-json').addEventListener('change',function(ev){
- var f=ev.target.files[0];if(!f)return;
- f.text().then(function(t){
-  var c=JSON.parse(t);
-  $('L').value=c.L;$('E').value=c.E;$('shape').value=c.shape;renderDims();
-  Object.keys(c.dims||{}).forEach(function(k){
-   var el=document.querySelector('[data-dim="'+k+'"]');if(el)el.value=c.dims[k];
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var PRESETS = {
+    bridge: { L: 2, E: 200, shape: 'rectangle',
+      dims: { rectangle: { b: 50, h: 80 }, circle: { d: 50 }, 'square-pipe': { b: 50, h: 80, t: 3 } },
+      supports: [{ type: 'simple', x: 0 }, { type: 'simple', x: 2 }],
+      loads: [{ type: 'point', P: 1, x: 1 }], nodes: [{ x: 1 }] },
+    shelf: { L: 1.5, E: 70, shape: 'rectangle',
+      dims: { rectangle: { b: 50, h: 70 }, circle: { d: 50 }, 'square-pipe': { b: 50, h: 80, t: 3 } },
+      supports: [{ type: 'fixed', x: 0 }],
+      loads: [{ type: 'point', P: 0.6, x: 1.5 }], nodes: [{ x: 0.75 }] },
+    snow: { L: 3, E: 10, shape: 'rectangle',
+      dims: { rectangle: { b: 90, h: 140 }, circle: { d: 50 }, 'square-pipe': { b: 50, h: 80, t: 3 } },
+      supports: [{ type: 'simple', x: 0.3 }, { type: 'simple', x: 2.7 }],
+      loads: [{ type: 'uniform', w: 0.8, x1: 0, x2: 3 }], nodes: [{ x: 1.5 }] }
+  };
+
+  var state = JSON.parse(JSON.stringify(PRESETS.bridge));
+  var presetName = 'bridge';
+  var tab = 'loads';
+  var selected = null; // {kind:'load'|'support'|'node', index}
+  var history = [];
+  var lastRecord = 0;
+  var compareA = null; // {maxDeflMm, samples:[{x,vMm}], L}
+  var result = null, resultError = null;
+
+  function snapshot() { return JSON.stringify({ state: state, presetName: presetName }); }
+  function record(force) {
+    var now = Date.now();
+    if (!force && now - lastRecord < 900) return;
+    lastRecord = now;
+    history.push(snapshot());
+    if (history.length > 60) history.shift();
+    $('undo').disabled = false;
+  }
+  function mutate(fn, forceRecord) {
+    record(forceRecord);
+    fn();
+    update();
+  }
+
+  // ---------- 計算 ----------
+  function sectionProps() {
+    var dims = state.dims[state.shape];
+    var I = BeamSolver.sectionI(state.shape, dims);
+    var depth = state.shape === 'circle' ? dims.d : dims.h;
+    var Z = I / (depth / 2);
+    var EI = state.E * 1e6 * I * 1e-12;
+    return { I: I, Z: Z, EI: EI };
+  }
+  function compute() {
+    result = null; resultError = null;
+    try {
+      var sp = sectionProps();
+      if (!(sp.I > 0) || !(state.E > 0)) throw new Error('invalid');
+      result = BeamSolver.solveBeam({
+        L: state.L, EI: sp.EI, supports: state.supports, loads: state.loads
+      });
+      result.sp = sp;
+    } catch (e) { resultError = e; }
+  }
+  function maxDeflMm() { return result ? -result.maxDeflection.value * 1000 : null; }
+
+  // ---------- 数値コントロール ----------
+  // spec: {path,label,value,min,max,step,pm,unit,dec}
+  function ctlHtml(spec) {
+    return '<div class="ctl"><div class="ctl-top"><label>' + esc(spec.label) + '</label>'
+      + '<span class="valchip" data-chip="' + spec.path + '">' + fmt(spec.value, spec.dec) + ' ' + esc(spec.unit) + '</span></div>'
+      + '<div class="ctl-row">'
+      + '<input type="range" data-path="' + spec.path + '" min="' + spec.min + '" max="' + spec.max
+      + '" step="' + spec.step + '" value="' + spec.value + '" aria-label="' + esc(spec.label) + '">'
+      + '<button type="button" class="pm" data-pm="' + spec.path + '" data-delta="' + (-spec.pm) + '" aria-label="減らす">−</button>'
+      + '<span class="numwrap"><input type="number" data-path="' + spec.path + '" step="' + spec.step
+      + '" value="' + fmt(spec.value, spec.dec) + '" aria-label="' + esc(spec.label) + '（数値）">'
+      + '<span class="unit">' + esc(spec.unit) + '</span></span>'
+      + '<button type="button" class="pm" data-pm="' + spec.path + '" data-delta="' + spec.pm + '" aria-label="増やす">＋</button>'
+      + '</div></div>';
+  }
+  function getPath(path) {
+    var p = path.split(':');
+    if (path === 'L') return state.L;
+    if (path === 'E') return state.E;
+    if (p[0] === 'dim') return state.dims[state.shape][p[1]];
+    if (p[0] === 'load') return state.loads[+p[1]][p[2]];
+    if (p[0] === 'support') return state.supports[+p[1]].x;
+    if (p[0] === 'node') return state.nodes[+p[1]].x;
+    return 0;
+  }
+  function setPath(path, value) {
+    var p = path.split(':');
+    if (path === 'L') { setLength(value); return; }
+    if (path === 'E') { state.E = clamp(value, 0.1, 1000); return; }
+    if (p[0] === 'dim') { state.dims[state.shape][p[1]] = value; return; }
+    if (p[0] === 'load') {
+      var ld = state.loads[+p[1]];
+      ld[p[2]] = (p[2] === 'x' || p[2] === 'x1' || p[2] === 'x2')
+        ? clamp(value, 0, state.L) : clamp(value, -100, 100);
+      return;
+    }
+    if (p[0] === 'support') { state.supports[+p[1]].x = clamp(value, 0, state.L); return; }
+    if (p[0] === 'node') { state.nodes[+p[1]].x = clamp(value, 0, state.L); return; }
+  }
+  function setLength(newL) {
+    newL = clamp(newL, 0.5, 10);
+    var ratio = newL / state.L;
+    if (ratio !== 1) {
+      state.supports.forEach(function (s) { s.x *= ratio; });
+      state.nodes.forEach(function (n) { n.x *= ratio; });
+      state.loads.forEach(function (ld) {
+        if (ld.x !== undefined) ld.x *= ratio;
+        if (ld.x1 !== undefined) ld.x1 *= ratio;
+        if (ld.x2 !== undefined) ld.x2 *= ratio;
+      });
+    }
+    state.L = newL;
+  }
+  function decFor(path) {
+    if (path.indexOf('dim:') === 0 || path === 'E') return path === 'E' ? 0 : 1;
+    return 2;
+  }
+  function unitFor(path) {
+    if (path === 'L' || path.indexOf(':x') > 0 || path.indexOf('support:') === 0 || path.indexOf('node:') === 0) return 'm';
+    if (path === 'E') return 'GPa';
+    if (path.indexOf('dim:') === 0) return 'mm';
+    if (/:P$/.test(path)) return 'kN';
+    if (/:w$/.test(path)) return 'kN/m';
+    if (/:M$/.test(path)) return 'kN·m';
+    return '';
+  }
+
+  // ---------- 編集カード描画 ----------
+  function posCtl(path, label) {
+    return ctlHtml({ path: path, label: label, value: getPath(path), min: 0, max: state.L,
+      step: 0.01, pm: 0.01, unit: 'm', dec: 2 });
+  }
+  function forceCtl(path, label, unit) {
+    return ctlHtml({ path: path, label: label, value: getPath(path), min: -10, max: 10,
+      step: 0.01, pm: 0.01, unit: unit, dec: 2 });
+  }
+  function renderLength() {
+    $('length-ctl').innerHTML = ctlHtml({ path: 'L', label: 'はりの長さ', value: state.L,
+      min: 0.5, max: 10, step: 0.05, pm: 0.1, unit: 'm', dec: 2 });
+  }
+  function itemClass(kind, i) {
+    return 'item' + (selected && selected.kind === kind && selected.index === i ? ' highlight' : '');
+  }
+  function renderTab() {
+    var html = '';
+    if (tab === 'loads') {
+      state.loads.forEach(function (ld, i) {
+        var names = { point: '集中荷重 F', uniform: '等分布荷重 w', moment: '集中モーメント M' };
+        html += '<div class="' + itemClass('load', i) + '" id="item-load-' + i + '">'
+          + '<div class="item-head"><span class="name">' + names[ld.type] + (i + 1) + '</span>'
+          + ['point', 'uniform', 'moment'].map(function (t) {
+              var label = { point: '集中荷重', uniform: '等分布荷重', moment: '集中モーメント' }[t];
+              return '<button type="button" data-load-type="' + i + ':' + t + '"'
+                + (ld.type === t ? ' class="selected"' : '') + '>' + label + '</button>';
+            }).join('')
+          + '<button type="button" class="del" data-del-load="' + i + '">削除</button></div>';
+        if (ld.type === 'point') {
+          html += forceCtl('load:' + i + ':P', '力 P（＋が下向き）', 'kN');
+          html += posCtl('load:' + i + ':x', '位置');
+        } else if (ld.type === 'uniform') {
+          html += forceCtl('load:' + i + ':w', '強さ w（＋が下向き）', 'kN/m');
+          html += posCtl('load:' + i + ':x1', '開始位置');
+          html += posCtl('load:' + i + ':x2', '終了位置');
+        } else {
+          html += forceCtl('load:' + i + ':M', 'モーメント M（＋が時計回り）', 'kN·m');
+          html += posCtl('load:' + i + ':x', '位置');
+        }
+        html += '</div>';
+      });
+      html += '<button type="button" class="addbtn" id="add-load">＋ 荷重を追加</button>';
+    } else if (tab === 'supports') {
+      state.supports.forEach(function (s, i) {
+        html += '<div class="' + itemClass('support', i) + '" id="item-support-' + i + '">'
+          + '<div class="item-head"><span class="name">支点 S' + (i + 1) + '</span>'
+          + '<button type="button" data-sup-type="' + i + ':simple"' + (s.type === 'simple' ? ' class="selected"' : '') + '>単純支持</button>'
+          + '<button type="button" data-sup-type="' + i + ':fixed"' + (s.type === 'fixed' ? ' class="selected"' : '') + '>固定</button>'
+          + '<button type="button" class="del" data-del-support="' + i + '">削除</button></div>'
+          + posCtl('support:' + i + ':x', '位置') + '</div>';
+      });
+      html += '<button type="button" class="addbtn" id="add-support">＋ 支点を追加</button>';
+    } else if (tab === 'nodes') {
+      html += '<p class="note" style="margin:0 0 12px">節点は図上の目印です。計算結果には影響しません。</p>';
+      state.nodes.forEach(function (n, i) {
+        html += '<div class="' + itemClass('node', i) + '" id="item-node-' + i + '">'
+          + '<div class="item-head"><span class="name">節点 N' + (i + 1) + '</span>'
+          + '<button type="button" class="del" data-del-node="' + i + '">削除</button></div>'
+          + posCtl('node:' + i + ':x', '位置') + '</div>';
+      });
+      html += '<button type="button" class="addbtn" id="add-node">＋ 節点を追加</button>';
+    } else {
+      var shapes = [['rectangle', '長方形'], ['circle', '丸棒'], ['square-pipe', '角パイプ']];
+      html += '<div class="item"><div class="item-head"><span class="name">断面形状</span>'
+        + shapes.map(function (s) {
+            return '<button type="button" data-shape="' + s[0] + '"'
+              + (state.shape === s[0] ? ' class="selected"' : '') + '>' + s[1] + '</button>';
+          }).join('') + '</div>';
+      var dimSpecs = {
+        rectangle: [['b', '幅 b'], ['h', '高さ h']],
+        circle: [['d', '直径 d']],
+        'square-pipe': [['b', '幅 b'], ['h', '高さ h'], ['t', '肉厚 t']]
+      }[state.shape];
+      dimSpecs.forEach(function (d) {
+        var isT = d[0] === 't';
+        html += ctlHtml({ path: 'dim:' + d[0], label: d[1], value: state.dims[state.shape][d[0]],
+          min: isT ? 1 : 10, max: isT ? 20 : 300, step: isT ? 0.5 : 1, pm: isT ? 0.5 : 1,
+          unit: 'mm', dec: 1 });
+      });
+      html += ctlHtml({ path: 'E', label: 'ヤング率 E', value: state.E, min: 1, max: 300,
+        step: 1, pm: 1, unit: 'GPa', dec: 0 });
+      html += '<div class="materials">'
+        + '<button type="button" data-material="10">木の例 10</button>'
+        + '<button type="button" data-material="70">アルミの例 70</button>'
+        + '<button type="button" data-material="200">鋼の例 200</button></div>';
+      html += '<p class="iz" id="iz"></p></div>';
+    }
+    $('tab-body').innerHTML = html;
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.classList.toggle('selected', b.dataset.tab === tab);
+    });
+  }
+
+  // ---------- 図描画 ----------
+  function niceScale(maxMm) {
+    var steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+    for (var i = 0; i < steps.length; i++) if (maxMm <= steps[i]) return steps[i];
+    return 10000;
+  }
+  function chip(x, y, label, kind, index) {
+    var w = 16 + label.length * 11;
+    var sel = selected && selected.kind === kind && selected.index === index;
+    return '<g class="chip' + (sel ? ' sel' : '') + '" data-chip-kind="' + kind
+      + '" data-chip-index="' + index + '" transform="translate(' + x + ',' + y + ')">'
+      + '<rect x="' + (-w / 2) + '" y="-13" width="' + w + '" height="26" rx="13"></rect>'
+      + '<text y="1">' + esc(label) + '</text></g>';
+  }
+  function renderDiagram() {
+    var W = 800, H = 350, padL = 64, padR = 64, beamY = 185, halfH = 105;
+    var L = state.L;
+    var X = function (x) { return padL + (W - padL - padR) * clamp(x, 0, L) / L; };
+    var scaleSel = $('scale').value;
+    var maxMm = result ? Math.abs(maxDeflMm()) : 0;
+    var scale = scaleSel === 'auto' ? niceScale(Math.max(maxMm, 0.01)) : parseFloat(scaleSel);
+    var Y = function (mmDown) {
+      return clamp(beamY + mmDown / scale * halfH, 26, H - 40);
+    };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="梁のたわみ図">';
+    // 方眼グリッド
+    for (var gx = 0; gx <= 10; gx++) {
+      var px = padL + (W - padL - padR) * gx / 10;
+      s += '<line x1="' + px + '" y1="24" x2="' + px + '" y2="' + (H - 36)
+        + '" stroke="#16304f" stroke-width="1"></line>';
+    }
+    [beamY - halfH, beamY + halfH].forEach(function (gy) {
+      s += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy
+        + '" stroke="#3d6391" stroke-dasharray="6 6"></line>';
+    });
+    s += '<text x="' + (padL - 8) + '" y="' + (beamY - halfH + 4) + '" fill="#9db8d2" font-size="13" text-anchor="end">−' + scale + '</text>';
+    s += '<text x="' + (padL - 8) + '" y="' + (beamY + halfH + 4) + '" fill="#9db8d2" font-size="13" text-anchor="end">+' + scale + '</text>';
+    s += '<text x="' + (padL - 8) + '" y="' + (beamY + 4) + '" fill="#9db8d2" font-size="13" text-anchor="end">mm</text>';
+
+    // A比較曲線
+    if (compareA && result) {
+      var apts = compareA.samples.map(function (p) {
+        return (padL + (W - padL - padR) * clamp(p.x, 0, L) / L).toFixed(1) + ',' + Y(p.vMm).toFixed(1);
+      }).join(' ');
+      s += '<polyline points="' + apts + '" fill="none" stroke="#ffa53e" stroke-width="3" stroke-linejoin="round"></polyline>';
+    }
+    // 元の梁
+    s += '<line x1="' + X(0) + '" y1="' + beamY + '" x2="' + X(L) + '" y2="' + beamY
+      + '" stroke="#8fa6bd" stroke-width="7" stroke-linecap="round"></line>';
+    // 曲がった形
+    if (result) {
+      var pts = result.samples.map(function (p) {
+        return X(p.x).toFixed(1) + ',' + Y(-p.v * 1000).toFixed(1);
+      }).join(' ');
+      s += '<polyline points="' + pts + '" fill="none" stroke="#3ee6c4" stroke-width="4" stroke-linejoin="round"></polyline>';
+      s += '<circle cx="' + X(result.maxDeflection.x) + '" cy="' + Y(maxDeflMm())
+        + '" r="6" fill="#3ee6c4" stroke="#0a1626" stroke-width="2"></circle>';
+    }
+    // 支点
+    state.supports.forEach(function (sup, i) {
+      var x = X(sup.x);
+      if (sup.type === 'simple') {
+        s += '<path d="M' + x + ' ' + (beamY + 6) + ' L' + (x - 17) + ' ' + (beamY + 34)
+          + ' L' + (x + 17) + ' ' + (beamY + 34) + ' Z" fill="#4da3ff"></path>'
+          + '<line x1="' + (x - 24) + '" y1="' + (beamY + 40) + '" x2="' + (x + 24) + '" y2="'
+          + (beamY + 40) + '" stroke="#4da3ff" stroke-width="4" stroke-linecap="round"></line>';
+      } else {
+        var dir = sup.x <= L / 2 ? -1 : 1;
+        var wx = x + dir * 8;
+        s += '<rect x="' + Math.min(x, wx) + '" y="' + (beamY - 52) + '" width="8" height="104" fill="#4da3ff"></rect>';
+        for (var hI = 0; hI < 6; hI++) {
+          var hy = beamY - 46 + hI * 18;
+          s += '<line x1="' + wx + '" y1="' + hy + '" x2="' + (wx + dir * 14) + '" y2="' + (hy + 10)
+            + '" stroke="#4da3ff" stroke-width="3"></line>';
+        }
+      }
+      s += chip(x, beamY + 66, 'S' + (i + 1), 'support', i);
+    });
+    // 節点
+    state.nodes.forEach(function (n, i) {
+      var x = X(n.x);
+      var y = result ? Y(-result.deflectionAt(clamp(n.x, 0, L)) * 1000) : beamY;
+      s += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#b388ff" stroke="#0a1626" stroke-width="2"></circle>';
+      s += chip(x, beamY + 66, 'N' + (i + 1), 'node', i);
+    });
+    // 荷重
+    state.loads.forEach(function (ld, i) {
+      if (ld.type === 'point') {
+        var x = X(ld.x), down = ld.P >= 0;
+        var yTip = beamY - 8, yTail = beamY - 78;
+        if (!down) { yTip = beamY + 8; yTail = beamY + 78; }
+        s += '<line x1="' + x + '" y1="' + yTail + '" x2="' + x + '" y2="' + yTip
+          + '" stroke="#ff6b9d" stroke-width="5" stroke-linecap="round"></line>'
+          + '<path d="M' + x + ' ' + yTip + ' l-9 ' + (down ? -16 : 16) + ' h18 Z" fill="#ff6b9d"></path>';
+        s += chip(x, down ? beamY - 98 : beamY + 98, 'F' + (i + 1), 'load', i);
+      } else if (ld.type === 'uniform') {
+        var x1 = X(Math.min(ld.x1, ld.x2)), x2 = X(Math.max(ld.x1, ld.x2));
+        var downU = ld.w >= 0;
+        var yLine = downU ? beamY - 62 : beamY + 62;
+        var yTipU = downU ? beamY - 10 : beamY + 10;
+        s += '<line x1="' + x1 + '" y1="' + yLine + '" x2="' + x2 + '" y2="' + yLine
+          + '" stroke="#ff6b9d" stroke-width="4" stroke-linecap="round"></line>';
+        var nArr = Math.max(2, Math.round((x2 - x1) / 44));
+        for (var a = 0; a <= nArr; a++) {
+          var ax = x1 + (x2 - x1) * a / nArr;
+          s += '<line x1="' + ax + '" y1="' + yLine + '" x2="' + ax + '" y2="' + yTipU
+            + '" stroke="#ff6b9d" stroke-width="3"></line>'
+            + '<path d="M' + ax + ' ' + yTipU + ' l-6 ' + (downU ? -11 : 11) + ' h12 Z" fill="#ff6b9d"></path>';
+        }
+        s += chip((x1 + x2) / 2, downU ? beamY - 86 : beamY + 86, 'w' + (i + 1), 'load', i);
+      } else {
+        var mx = X(ld.x), r = 30, cw = ld.M >= 0;
+        var start = cw ? -140 : -40, end = cw ? 40 : -220;
+        var p0 = polar(mx, beamY, r, start), p1 = polar(mx, beamY, r, end);
+        s += '<path d="M' + p0[0] + ' ' + p0[1] + ' A' + r + ' ' + r + ' 0 1 ' + (cw ? 1 : 0)
+          + ' ' + p1[0] + ' ' + p1[1] + '" fill="none" stroke="#ff6b9d" stroke-width="5" stroke-linecap="round"></path>';
+        var tang = (end + (cw ? 90 : -90)) * Math.PI / 180;
+        var tx = p1[0] + 16 * Math.cos(tang), ty = p1[1] + 16 * Math.sin(tang);
+        var nx = Math.cos(tang + Math.PI / 2) * 8, ny = Math.sin(tang + Math.PI / 2) * 8;
+        s += '<path d="M' + tx + ' ' + ty + ' L' + (p1[0] + nx) + ' ' + (p1[1] + ny)
+          + ' L' + (p1[0] - nx) + ' ' + (p1[1] - ny) + ' Z" fill="#ff6b9d"></path>';
+        s += chip(mx, beamY - 62, 'M' + (i + 1), 'load', i);
+      }
+    });
+    // 軸ラベル
+    s += '<text x="' + X(0) + '" y="' + (H - 10) + '" fill="#9db8d2" font-size="14" text-anchor="middle">0 m</text>';
+    s += '<text x="' + X(L) + '" y="' + (H - 10) + '" fill="#9db8d2" font-size="14" text-anchor="middle">'
+      + fmt(L, 2).replace(/\.?0+$/, '') + ' m</text>';
+    s += '</svg>';
+    $('diagram').innerHTML = s;
+
+    $('legend').innerHTML =
+      '<span><i style="background:#8fa6bd"></i>元の形</span>'
+      + '<span><i style="background:#3ee6c4"></i>曲がった形</span>'
+      + '<span><i style="background:#ff6b9d"></i>荷重</span>'
+      + (compareA ? '<span><i style="background:#ffa53e"></i>Aの曲がった形</span>' : '');
+
+    $('warn-scale').hidden = !(result && scaleSel !== 'auto' && maxMm > scale);
+    $('warn-uplift').hidden = !(result && result.reactions.some(function (rc) { return rc.R < -1e-9; }));
+    var err = $('calc-error');
+    if (resultError) {
+      err.hidden = false;
+      err.textContent = resultError.message === 'unstable'
+        ? '支点条件が不安定で計算できません。支点の種類と位置を確認してください（例：単純支持1つだけでは回転を止められません）。'
+        : '入力値を確認してください。';
+    } else err.hidden = true;
+    $('max-defl').textContent = result ? fmt(maxDeflMm(), 3) : '—';
+  }
+  function polar(cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [(cx + r * Math.cos(rad)).toFixed(1), (cy + r * Math.sin(rad)).toFixed(1)];
+  }
+
+  // ---------- 詳しい結果 ----------
+  function chartSvg(samples, key, color, maxInfo) {
+    var W = 800, H = 230, pad = 44, midY = H / 2;
+    var L = state.L;
+    var ymax = Math.max.apply(null, samples.map(function (p) { return Math.abs(p[key]); })) || 1;
+    var X = function (x) { return pad + (W - 2 * pad) * x / L; };
+    var Y = function (v) { return midY - (midY - 26) * v / ymax; };
+    var pts = samples.map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p[key]).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">'
+      + '<polygon points="' + pad + ',' + midY + ' ' + pts + ' ' + (W - pad) + ',' + midY
+      + '" fill="' + color + '" opacity="0.16"></polygon>'
+      + '<line x1="' + pad + '" y1="' + midY + '" x2="' + (W - pad) + '" y2="' + midY + '" stroke="#3d6391"></line>'
+      + '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round"></polyline>'
+      + '<circle cx="' + X(maxInfo.x) + '" cy="' + Y(maxInfo.value) + '" r="6" fill="#ffa53e" stroke="#0a1626" stroke-width="2"></circle>'
+      + '<text x="' + pad + '" y="20" fill="#9db8d2" font-size="14">+' + fmt(ymax, 3) + '</text>'
+      + '<text x="' + pad + '" y="' + (H - 8) + '" fill="#9db8d2" font-size="14">0 m</text>'
+      + '<text x="' + (W - pad) + '" y="' + (H - 8) + '" fill="#9db8d2" font-size="14" text-anchor="end">'
+      + fmt(L, 2).replace(/\.?0+$/, '') + ' m</text></svg>';
+  }
+  function signed(v, d) { return (v > 0 ? '+' : '') + fmt(v, d); }
+  function renderDetails() {
+    var el = $('details-body');
+    if (!result) {
+      el.innerHTML = '<p class="muted">計算できない条件のため、結果を表示できません。支点条件を確認してください。</p>';
+      return;
+    }
+    var sp = result.sp;
+    var html = '';
+    html += '<div class="subcard"><h3>最大たわみ</h3><div class="big">' + fmt(maxDeflMm(), 3)
+      + ' mm</div><p class="muted">左端から ' + fmt(result.maxDeflection.x, 2)
+      + ' m の位置（下向きを＋とします）</p></div>';
+    html += '<div class="subcard"><h3>支点反力</h3>';
+    result.reactions.forEach(function (rc, i) {
+      html += '<p>S' + (i + 1) + '（左端から ' + fmt(rc.x, 2) + ' m、'
+        + (rc.type === 'fixed' ? '固定' : '単純支持') + '）：<b>' + fmt(Math.abs(rc.R), 3)
+        + ' kN ' + (rc.R >= 0 ? '上向き' : '下向き') + '</b>';
+      if (rc.type === 'fixed') {
+        html += '<br>回転反力：<b>' + fmt(Math.abs(rc.M), 3) + ' kN·m</b>'
+          + '<span class="muted">（' + (rc.M <= 0 ? '反時計回り' : '時計回り') + '）</span>';
+      }
+      html += '</p>';
+    });
+    html += '</div>';
+    // A比較
+    html += '<div class="subcard"><h3>A比較</h3>';
+    if (compareA) {
+      html += '<p>Aの最大たわみ：<b>' + fmt(compareA.maxDeflMm, 3) + ' mm</b><br>'
+        + 'B（現在）の最大たわみ：<b>' + fmt(maxDeflMm(), 3) + ' mm</b><br>'
+        + '差分 B−A：<b>' + signed(maxDeflMm() - compareA.maxDeflMm, 3) + ' mm</b></p>'
+        + '<button type="button" id="clear-a">Aを解除</button>';
+    } else {
+      html += '<p class="muted">現在の条件をAとして保存すると、条件を変えたBと図の上で比べられます。</p>'
+        + '<button type="button" id="set-a">現在の条件をAにする</button>';
+    }
+    html += '</div>';
+    var sigma = Math.abs(result.maxMoment.value) * 1e6 / sp.Z;
+    html += '<div class="subcard"><h3>断面と応力の目安</h3>'
+      + '<p>I = <b>' + sp.I.toExponential(3) + ' mm⁴</b>　Z = <b>' + sp.Z.toExponential(3) + ' mm³</b></p>'
+      + '<p>最大曲げ応力 |M|/Z = <b>' + fmt(sigma, 1) + ' MPa</b>'
+      + '<span class="muted">（材料の合否判定ではありません）</span></p></div>';
+    html += '<div class="subcard"><h3>曲げモーメント図（下側引張を＋）</h3>'
+      + '<div class="chartwrap">' + chartSvg(result.samples, 'M', '#4da3ff', result.maxMoment) + '</div>'
+      + '<p>絶対値最大：<b>' + signed(result.maxMoment.value, 3) + ' kN·m</b>／左端から '
+      + fmt(result.maxMoment.x, 2) + ' m</p></div>';
+    html += '<div class="subcard"><h3>せん断力図（左側の断面で上向きを＋）</h3>'
+      + '<div class="chartwrap">' + chartSvg(result.samples, 'V', '#b388ff', result.maxShear) + '</div>'
+      + '<p>絶対値最大：<b>' + signed(result.maxShear.value, 3) + ' kN</b>／左端から '
+      + fmt(result.maxShear.x, 2) + ' m</p></div>';
+    html += '<button type="button" id="print-report">計算書を出力</button>';
+    el.innerHTML = html;
+    var setA = $('set-a'), clearA = $('clear-a');
+    if (setA) setA.addEventListener('click', function () {
+      compareA = {
+        maxDeflMm: maxDeflMm(),
+        samples: result.samples.map(function (p) { return { x: p.x, vMm: -p.v * 1000 }; })
+      };
+      update();
+    });
+    if (clearA) clearA.addEventListener('click', function () { compareA = null; update(); });
+    $('print-report').addEventListener('click', function () {
+      document.querySelectorAll('details.card').forEach(function (d) { d.open = true; });
+      window.print();
+    });
+  }
+
+  // ---------- 同期・更新 ----------
+  function syncControls() {
+    document.querySelectorAll('[data-chip]').forEach(function (el) {
+      var path = el.dataset.chip;
+      el.textContent = fmt(getPath(path), decFor(path)) + ' ' + unitFor(path);
+    });
+    document.querySelectorAll('input[data-path]').forEach(function (el) {
+      if (document.activeElement === el) return;
+      var v = getPath(el.dataset.path);
+      el.value = el.type === 'number' ? fmt(v, decFor(el.dataset.path)) : v;
+      if (el.type === 'range' && /^(load|support|node):/.test(el.dataset.path)) el.max = state.L;
+    });
+    var iz = $('iz');
+    if (iz) {
+      try {
+        var sp = sectionProps();
+        iz.innerHTML = 'I = <b>' + sp.I.toExponential(3) + ' mm⁴</b>／Z = <b>'
+          + sp.Z.toExponential(3) + ' mm³</b>';
+      } catch (e) { iz.textContent = ''; }
+    }
+    document.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.classList.toggle('selected', b.dataset.preset === presetName);
+    });
+  }
+  function update(rebuild) {
+    compute();
+    if (rebuild) { renderLength(); renderTab(); }
+    renderDiagram();
+    renderDetails();
+    syncControls();
+  }
+
+  // ---------- イベント ----------
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el.dataset || !el.dataset.path) return;
+    var v = parseFloat(el.value);
+    if (isNaN(v)) return;
+    record(false);
+    setPath(el.dataset.path, v);
+    presetName = null;
+    update(false);
   });
-  state={supports:c.supports||[],loads:c.loads||[]};
-  renderSupports();renderLoads();calc();
- }).catch(function(){$('error').textContent='JSONを読み込めませんでした。'});
-});
-renderDims();renderSupports();renderLoads();calc();
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (el.dataset && el.dataset.path === 'L') update(true); // 位置スライダーの範囲を更新
+  });
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('button, .chip');
+    if (!el) return;
+    if (el.classList.contains('chip')) {
+      var kind = el.dataset.chipKind, index = +el.dataset.chipIndex;
+      selected = { kind: kind, index: index };
+      tab = { load: 'loads', support: 'supports', node: 'nodes' }[kind];
+      update(true);
+      var card = $('item-' + kind + '-' + index);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    var d = el.dataset;
+    if (d.pm) {
+      mutate(function () {
+        setPath(d.pm, getPath(d.pm) + parseFloat(d.delta));
+        presetName = null;
+      }, false);
+      if (d.pm === 'L') update(true);
+    } else if (d.preset) {
+      mutate(function () {
+        state = JSON.parse(JSON.stringify(PRESETS[d.preset]));
+        presetName = d.preset;
+        selected = null;
+        tab = 'loads';
+      }, true);
+      update(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (d.tab) {
+      tab = d.tab;
+      update(true);
+    } else if (d.loadType) {
+      var p = d.loadType.split(':'), i = +p[0], t = p[1];
+      mutate(function () {
+        var old = state.loads[i];
+        if (old.type === t) return;
+        var pos = old.type === 'uniform' ? old.x1 : old.x;
+        if (t === 'point') state.loads[i] = { type: 'point', P: 1, x: pos };
+        else if (t === 'moment') state.loads[i] = { type: 'moment', M: 1, x: pos };
+        else state.loads[i] = { type: 'uniform', w: 1, x1: pos, x2: clamp(pos + 0.6, 0, state.L) };
+        presetName = null;
+      }, true);
+      update(true);
+    } else if (d.supType) {
+      var q = d.supType.split(':');
+      mutate(function () { state.supports[+q[0]].type = q[1]; presetName = null; }, true);
+      update(true);
+    } else if (d.delLoad !== undefined) {
+      mutate(function () { state.loads.splice(+d.delLoad, 1); selected = null; presetName = null; }, true);
+      update(true);
+    } else if (d.delSupport !== undefined) {
+      mutate(function () { state.supports.splice(+d.delSupport, 1); selected = null; presetName = null; }, true);
+      update(true);
+    } else if (d.delNode !== undefined) {
+      mutate(function () { state.nodes.splice(+d.delNode, 1); selected = null; presetName = null; }, true);
+      update(true);
+    } else if (d.shape) {
+      mutate(function () { state.shape = d.shape; presetName = null; }, true);
+      update(true);
+    } else if (d.material) {
+      mutate(function () { state.E = parseFloat(d.material); presetName = null; }, true);
+      update(true);
+    } else if (el.id === 'add-load') {
+      mutate(function () {
+        state.loads.push({ type: 'point', P: 1, x: state.L / 4 });
+        presetName = null;
+      }, true);
+      update(true);
+    } else if (el.id === 'add-support') {
+      mutate(function () {
+        state.supports.push({ type: 'simple', x: state.L / 2 });
+        presetName = null;
+      }, true);
+      update(true);
+    } else if (el.id === 'add-node') {
+      mutate(function () {
+        state.nodes.push({ x: state.L / 2 });
+        presetName = null;
+      }, true);
+      update(true);
+    }
+  });
+  $('undo').addEventListener('click', function () {
+    if (!history.length) return;
+    var prev = JSON.parse(history.pop());
+    state = prev.state; presetName = prev.presetName;
+    selected = null;
+    $('undo').disabled = history.length === 0;
+    lastRecord = 0;
+    update(true);
+  });
+  $('scale').addEventListener('change', function () { renderDiagram(); });
+  $('toggle-diagram').addEventListener('click', function () {
+    var body = $('diagram-body');
+    var hidden = body.style.display === 'none';
+    body.style.display = hidden ? '' : 'none';
+    $('toggle-diagram').textContent = hidden ? '図を畳む' : '図を表示';
+  });
+  $('goto-details').addEventListener('click', function () {
+    var det = $('details');
+    det.open = true;
+    det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- JSON・共有リンク ----------
+  function validateState(c) {
+    if (!c || typeof c !== 'object') throw new Error('bad');
+    var base = JSON.parse(JSON.stringify(PRESETS.bridge));
+    base.L = clamp(parseFloat(c.L) || 2, 0.5, 10);
+    base.E = clamp(parseFloat(c.E) || 200, 0.1, 1000);
+    if (['rectangle', 'circle', 'square-pipe'].indexOf(c.shape) >= 0) base.shape = c.shape;
+    if (c.dims) ['rectangle', 'circle', 'square-pipe'].forEach(function (sh) {
+      if (c.dims[sh]) Object.keys(base.dims[sh]).forEach(function (k) {
+        var v = parseFloat(c.dims[sh][k]);
+        if (!isNaN(v) && v > 0) base.dims[sh][k] = v;
+      });
+    });
+    if (Array.isArray(c.supports)) base.supports = c.supports.filter(function (s) {
+      return s && (s.type === 'simple' || s.type === 'fixed') && isFinite(s.x);
+    }).map(function (s) { return { type: s.type, x: clamp(s.x, 0, base.L) }; });
+    if (Array.isArray(c.loads)) base.loads = c.loads.filter(function (ld) {
+      return ld && ['point', 'uniform', 'moment'].indexOf(ld.type) >= 0;
+    }).map(function (ld) {
+      if (ld.type === 'point') return { type: 'point', P: +ld.P || 0, x: clamp(+ld.x || 0, 0, base.L) };
+      if (ld.type === 'moment') return { type: 'moment', M: +ld.M || 0, x: clamp(+ld.x || 0, 0, base.L) };
+      return { type: 'uniform', w: +ld.w || 0,
+        x1: clamp(+ld.x1 || 0, 0, base.L), x2: clamp(+ld.x2 || 0, 0, base.L) };
+    });
+    if (Array.isArray(c.nodes)) base.nodes = c.nodes.filter(function (n) {
+      return n && isFinite(n.x);
+    }).map(function (n) { return { x: clamp(n.x, 0, base.L) }; });
+    return base;
+  }
+  function applyLoaded(c) {
+    mutate(function () {
+      state = validateState(c);
+      presetName = null;
+      selected = null;
+      tab = 'loads';
+    }, true);
+    update(true);
+  }
+  $('save-json').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'hari-lab-model.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('open-json').addEventListener('click', function () { $('json-file').click(); });
+  $('json-file').addEventListener('change', function (ev) {
+    var f = ev.target.files[0];
+    if (!f) return;
+    f.text().then(function (t) { applyLoaded(JSON.parse(t)); })
+      .catch(function () { alert('JSONを読み込めませんでした。'); });
+    ev.target.value = '';
+  });
+  function encodeState() {
+    var json = JSON.stringify(state);
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeState(str) {
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }
+  $('share-link').addEventListener('click', function () {
+    var url = location.origin + location.pathname + '#m=' + encodeState();
+    history.replaceState(null, '', '#m=' + encodeState());
+    var done = function () {
+      $('copied').textContent = '共有リンクをコピーしました。';
+      setTimeout(function () { $('copied').textContent = ''; }, 3000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { prompt('共有リンク', url); });
+    } else prompt('共有リンク', url);
+  });
+
+  // ---------- 初期化 ----------
+  if (location.hash.indexOf('#m=') === 0) {
+    try {
+      state = validateState(decodeState(location.hash.slice(3)));
+      presetName = null;
+    } catch (e) { /* 不正なハッシュは無視 */ }
+  }
+  update(true);
 })();
+
 </script>
 </body>
 </html>
