@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>計算ページ｜はりの実験室</title>
+<meta name="description" content="支点と荷重を置いて、反力・曲げモーメント・せん断力・たわみを計算する材料力学の学習用ツール。">
+<style>
+:root{--ink:#1c2733;--muted:#5b6b7a;--line:#d8e0e8;--accent:#2563eb;--bg:#f6f8fa;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px}
+header h1{font-size:20px;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:16px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input,select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:0}
+input[type=number]{width:110px}
+button{font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.small{padding:5px 12px;font-size:13px}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.item .del{margin-left:auto}
+svg{width:100%;height:auto;display:block}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.result div{background:var(--bg);border-radius:10px;padding:10px}
+.result b{display:block;font-size:18px}
+.result span{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.error{color:#b91c1c;font-weight:600}
+footer{max-width:880px;margin:0 auto;padding:8px 16px 32px;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+<h1>はりの実験室｜計算ページ</h1>
+<p>支点と荷重を置いて、反力・曲げモーメント・せん断力・たわみを確かめる学習用ツールです。実際の構造設計や安全判断には使用しないでください。</p>
+</header>
+<main>
+<section class="card">
+<h2>プリセット</h2>
+<div class="row">
+<button data-preset="ss-point">単純支持・中央集中荷重</button>
+<button data-preset="ss-uniform">単純支持・等分布荷重</button>
+<button data-preset="cant-point">片持ち・先端集中荷重</button>
+<button data-preset="cant-uniform">片持ち・等分布荷重</button>
+</div>
+</section>
+
+<section class="card">
+<h2>はりと材料・断面</h2>
+<div class="row">
+<label>長さ L (m)<input type="number" id="L" step="0.1" min="0.1" value="2"></label>
+<label>ヤング率 E (GPa)<input type="number" id="E" step="1" min="1" value="200"></label>
+<label>断面形状
+<select id="shape">
+<option value="rectangle">長方形</option>
+<option value="circle">円形</option>
+<option value="pipe">パイプ</option>
+<option value="h">H形</option>
+</select></label>
+<span id="dims" class="row"></span>
+</div>
+<p class="note" id="section-info"></p>
+</section>
+
+<section class="card">
+<h2>支点</h2>
+<div id="supports"></div>
+<button class="small" id="add-support">支点を追加</button>
+</section>
+
+<section class="card">
+<h2>荷重</h2>
+<div id="loads"></div>
+<div class="row">
+<button class="small" data-add-load="point">集中荷重を追加</button>
+<button class="small" data-add-load="uniform">等分布荷重を追加</button>
+<button class="small" data-add-load="moment">集中モーメントを追加</button>
+</div>
+<p class="note">集中荷重・等分布荷重は下向きを正、集中モーメントは時計回りを正とします。位置は左端からの距離 (m) です。</p>
+</section>
+
+<section class="card">
+<h2>結果</h2>
+<p class="error" id="error"></p>
+<div class="result" id="results"></div>
+</section>
+
+<section class="card"><h2>たわみ図（自動スケール）</h2><div id="chart-deflection"></div></section>
+<section class="card"><h2>曲げモーメント図</h2><div id="chart-moment"></div></section>
+<section class="card"><h2>せん断力図</h2><div id="chart-shear"></div></section>
+
+<section class="card">
+<h2>条件の保存・読み込み</h2>
+<div class="row">
+<button id="save-json">JSONで保存</button>
+<label>JSONを開く<input type="file" id="load-json" accept=".json,application/json"></label>
+</div>
+</section>
+</main>
+<footer>
+<p><a href="./">はりの実験室 トップへ戻る</a></p>
+<p>本サイトは学習・理解のためのツールです。計算は線形弾性・微小変形などの前提に基づく近似です。実際の構造物の設計、施工、安全判断には使用しないでください。</p>
+<p>© はりの実験室</p>
+</footer>
+<script>
+// はりの実験室 計算コア（線形弾性・微小変形・オイラー＝ベルヌーイはり）
+// 剛性法。符号: x は左端から右向き、たわみ v は上向き正、荷重は下向き正で入力。
+// 反力は上向き正、曲げモーメントは下側引張（サギング）を正とする。
+(function (global) {
+  'use strict';
+
+  function solveLinear(A, b) {
+    var n = b.length;
+    var M = A.map(function (row, i) { return row.concat([b[i]]); });
+    for (var col = 0; col < n; col++) {
+      var piv = col;
+      for (var r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      }
+      if (Math.abs(M[piv][col]) < 1e-12) throw new Error('unstable');
+      var tmp = M[col]; M[col] = M[piv]; M[piv] = tmp;
+      for (var r2 = 0; r2 < n; r2++) {
+        if (r2 === col) continue;
+        var f = M[r2][col] / M[col][col];
+        if (f === 0) continue;
+        for (var c = col; c <= n; c++) M[r2][c] -= f * M[col][c];
+      }
+    }
+    return M.map(function (row, i) { return row[n] / row[i]; });
+  }
+
+  // input: { L, EI (kN·m^2), supports:[{type:'simple'|'fixed', x}],
+  //          loads:[{type:'point', P, x} | {type:'uniform', w, x1, x2} | {type:'moment', M, x}] }
+  // P, w は下向き正 (kN, kN/m)。moment は時計回り正 (kN·m)。
+  function solveBeam(input) {
+    var L = input.L, EI = input.EI;
+    if (!(L > 0) || !(EI > 0)) throw new Error('invalid');
+    var supports = input.supports || [];
+    var loads = input.loads || [];
+    if (supports.length === 0) throw new Error('unstable');
+
+    // 節点位置: 端部・支点・荷重位置を集め、各区間を細分
+    var breaks = [0, L];
+    supports.forEach(function (s) { breaks.push(clamp(s.x, 0, L)); });
+    loads.forEach(function (ld) {
+      if (ld.type === 'point' || ld.type === 'moment') breaks.push(clamp(ld.x, 0, L));
+      if (ld.type === 'uniform') { breaks.push(clamp(ld.x1, 0, L)); breaks.push(clamp(ld.x2, 0, L)); }
+    });
+    breaks = uniqueSorted(breaks);
+    var xs = [];
+    for (var i = 0; i < breaks.length - 1; i++) {
+      var a = breaks[i], b = breaks[i + 1];
+      var seg = Math.max(4, Math.round(40 * (b - a) / L));
+      for (var j = 0; j < seg; j++) xs.push(a + (b - a) * j / seg);
+    }
+    xs.push(L);
+    var nNode = xs.length, nDof = nNode * 2;
+    var K = [], F = new Array(nDof).fill(0);
+    for (var r = 0; r < nDof; r++) K.push(new Array(nDof).fill(0));
+
+    function nodeAt(x) {
+      var best = 0, bd = Infinity;
+      xs.forEach(function (v, idx) { var d = Math.abs(v - x); if (d < bd) { bd = d; best = idx; } });
+      return best;
+    }
+
+    for (var e = 0; e < nNode - 1; e++) {
+      var le = xs[e + 1] - xs[e];
+      var k = EI / Math.pow(le, 3);
+      var ke = [
+        [12, 6 * le, -12, 6 * le],
+        [6 * le, 4 * le * le, -6 * le, 2 * le * le],
+        [-12, -6 * le, 12, -6 * le],
+        [6 * le, 2 * le * le, -6 * le, 4 * le * le]
+      ];
+      var dofs = [2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 3];
+      for (var a2 = 0; a2 < 4; a2++)
+        for (var b2 = 0; b2 < 4; b2++)
+          K[dofs[a2]][dofs[b2]] += k * ke[a2][b2];
+      // 等分布荷重（下向き w）: 要素が荷重区間内なら等価節点荷重
+      loads.forEach(function (ld) {
+        if (ld.type !== 'uniform') return;
+        var mid = (xs[e] + xs[e + 1]) / 2;
+        if (mid < Math.min(ld.x1, ld.x2) - 1e-9 || mid > Math.max(ld.x1, ld.x2) + 1e-9) return;
+        var w = ld.w; // 下向き正 → 力は負方向
+        F[dofs[0]] += -w * le / 2;
+        F[dofs[1]] += -w * le * le / 12;
+        F[dofs[2]] += -w * le / 2;
+        F[dofs[3]] += w * le * le / 12;
+      });
+    }
+    loads.forEach(function (ld) {
+      if (ld.type === 'point') F[2 * nodeAt(clamp(ld.x, 0, L))] += -ld.P;
+      if (ld.type === 'moment') F[2 * nodeAt(clamp(ld.x, 0, L)) + 1] += -ld.M; // 時計回り正 → 回転DOF(反時計回り正)では負
+    });
+
+    var fixed = {};
+    supports.forEach(function (s) {
+      var nd = nodeAt(clamp(s.x, 0, L));
+      fixed[2 * nd] = true;
+      if (s.type === 'fixed') fixed[2 * nd + 1] = true;
+    });
+    var free = [];
+    for (var d = 0; d < nDof; d++) if (!fixed[d]) free.push(d);
+    var Kff = free.map(function (i2) { return free.map(function (j2) { return K[i2][j2]; }); });
+    var Ff = free.map(function (i2) { return F[i2]; });
+    var uf = solveLinear(Kff, Ff);
+    var u = new Array(nDof).fill(0);
+    free.forEach(function (dof, idx) { u[dof] = uf[idx]; });
+
+    // 反力: R = K u - F（拘束DOF）
+    var reactions = supports.map(function (s) {
+      var nd = nodeAt(clamp(s.x, 0, L));
+      var rv = -F[2 * nd], rm = -F[2 * nd + 1];
+      for (var c = 0; c < nDof; c++) {
+        rv += K[2 * nd][c] * u[c];
+        rm += K[2 * nd + 1][c] * u[c];
+      }
+      return { x: s.x, type: s.type, R: rv, M: s.type === 'fixed' ? -rm : 0 };
+      // 固定端モーメントは「はりに作用する反力モーメント」を反時計回り正で返すため符号反転
+    });
+
+    // 断面力はつり合いから厳密に計算
+    function shearMoment(x) {
+      var V = 0, M = 0;
+      reactions.forEach(function (rc) {
+        if (x >= rc.x - 1e-12) { V += rc.R; M += rc.R * (x - rc.x); }
+        if (rc.type === 'fixed' && x >= rc.x - 1e-12) M += rc.M;
+      });
+      loads.forEach(function (ld) {
+        if (ld.type === 'point' && x >= ld.x - 1e-12) { V -= ld.P; M -= ld.P * (x - ld.x); }
+        if (ld.type === 'moment' && x >= ld.x - 1e-12) { M -= ld.M; }
+        if (ld.type === 'uniform') {
+          var x1 = Math.min(ld.x1, ld.x2), x2 = Math.max(ld.x1, ld.x2);
+          var xe = Math.min(x, x2);
+          if (xe > x1) {
+            var len = xe - x1;
+            V -= ld.w * len;
+            M -= ld.w * len * (x - (x1 + len / 2));
+          }
+        }
+      });
+      return { V: V, M: M };
+    }
+
+    function deflection(x) {
+      // 要素内のエルミート補間
+      var e = 0;
+      while (e < nNode - 2 && xs[e + 1] < x) e++;
+      var le = xs[e + 1] - xs[e];
+      var t = le === 0 ? 0 : (x - xs[e]) / le;
+      var v1 = u[2 * e], th1 = u[2 * e + 1], v2 = u[2 * e + 2], th2 = u[2 * e + 3];
+      var h1 = 1 - 3 * t * t + 2 * t * t * t;
+      var h2 = le * (t - 2 * t * t + t * t * t);
+      var h3 = 3 * t * t - 2 * t * t * t;
+      var h4 = le * (-t * t + t * t * t);
+      return h1 * v1 + h2 * th1 + h3 * v2 + h4 * th2;
+    }
+
+    var samples = [];
+    var N = 400;
+    var maxM = { value: 0, x: 0 }, maxV = { value: 0, x: 0 }, maxD = { value: 0, x: 0 };
+    for (var s2 = 0; s2 <= N; s2++) {
+      var x = L * s2 / N;
+      // 不連続点の両側を拾うため微小オフセットでも評価
+      [x, Math.min(L, x + 1e-7)].forEach(function (xx) {
+        var sm = shearMoment(xx);
+        if (Math.abs(sm.M) > Math.abs(maxM.value)) maxM = { value: sm.M, x: xx };
+        if (Math.abs(sm.V) > Math.abs(maxV.value)) maxV = { value: sm.V, x: xx };
+      });
+      var sm0 = shearMoment(x);
+      var dv = deflection(x);
+      if (Math.abs(dv) > Math.abs(maxD.value)) maxD = { value: dv, x: x };
+      samples.push({ x: x, V: sm0.V, M: sm0.M, v: dv });
+    }
+
+    return {
+      reactions: reactions,
+      maxMoment: maxM,
+      maxShear: maxV,
+      maxDeflection: maxD,
+      samples: samples,
+      deflectionAt: deflection,
+      shearMomentAt: shearMoment
+    };
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function uniqueSorted(arr) {
+    arr.sort(function (a, b) { return a - b; });
+    return arr.filter(function (v, i) { return i === 0 || Math.abs(v - arr[i - 1]) > 1e-9; });
+  }
+
+  // 断面二次モーメント (mm^4)。寸法は mm。
+  function sectionI(shape, dims) {
+    if (shape === 'rectangle') return dims.b * Math.pow(dims.h, 3) / 12;
+    if (shape === 'circle') return Math.PI * Math.pow(dims.d, 4) / 64;
+    if (shape === 'pipe') {
+      var di = dims.D - 2 * dims.t;
+      return Math.PI * (Math.pow(dims.D, 4) - Math.pow(di, 4)) / 64;
+    }
+    if (shape === 'h') {
+      // H形: 全高H, フランジ幅B, ウェブ厚tw, フランジ厚tf（近似: 3枚の長方形）
+      var H = dims.H, B = dims.B, tw = dims.tw, tf = dims.tf;
+      var webH = H - 2 * tf;
+      var flangeI = B * Math.pow(tf, 3) / 12 + B * tf * Math.pow((H - tf) / 2, 2);
+      return 2 * flangeI + tw * Math.pow(webH, 3) / 12;
+    }
+    throw new Error('unknown shape');
+  }
+
+  var api = { solveBeam: solveBeam, sectionI: sectionI };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.BeamSolver = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var dimDefs={
+ rectangle:[['b','幅 b (mm)',50],['h','高さ h (mm)',80]],
+ circle:[['d','直径 d (mm)',60]],
+ pipe:[['D','外径 D (mm)',60],['t','肉厚 t (mm)',4]],
+ h:[['H','全高 H (mm)',200],['B','フランジ幅 B (mm)',100],['tw','ウェブ厚 tw (mm)',5.5],['tf','フランジ厚 tf (mm)',8]]
+};
+var state={supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'point',P:1,x:1}]};
+
+function renderDims(){
+ var shape=$('shape').value;
+ $('dims').innerHTML=dimDefs[shape].map(function(d){
+  return '<label>'+d[1]+'<input type="number" step="any" min="0" data-dim="'+d[0]+'" value="'+d[2]+'"></label>';
+ }).join('');
+ bindInputs();
+}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
+function collect(){
+ var dims={};
+ document.querySelectorAll('[data-dim]').forEach(function(el){dims[el.dataset.dim]=num(el.value)});
+ return {L:num($('L').value),E:num($('E').value),shape:$('shape').value,dims:dims,
+  supports:state.supports,loads:state.loads};
+}
+function renderSupports(){
+ $('supports').innerHTML=state.supports.map(function(s,i){
+  return '<div class="item"><label>種類<select data-sup-type="'+i+'">'
+   +'<option value="simple"'+(s.type==='simple'?' selected':'')+'>単純支持</option>'
+   +'<option value="fixed"'+(s.type==='fixed'?' selected':'')+'>固定</option></select></label>'
+   +'<label>位置 x (m)<input type="number" step="any" data-sup-x="'+i+'" value="'+s.x+'"></label>'
+   +'<button class="small del" data-sup-del="'+i+'">削除</button></div>';
+ }).join('')||'<p class="note">支点がありません。</p>';
+ bindInputs();
+}
+function renderLoads(){
+ $('loads').innerHTML=state.loads.map(function(ld,i){
+  var h='<div class="item"><b>'+({point:'集中荷重',uniform:'等分布荷重',moment:'集中モーメント'})[ld.type]+'</b>';
+  if(ld.type==='point')h+='<label>P (kN)<input type="number" step="any" data-load="'+i+':P" value="'+ld.P+'"></label><label>位置 x (m)<input type="number" step="any" data-load="'+i+':x" value="'+ld.x+'"></label>';
+  if(ld.type==='uniform')h+='<label>w (kN/m)<input type="number" step="any" data-load="'+i+':w" value="'+ld.w+'"></label><label>開始 x1 (m)<input type="number" step="any" data-load="'+i+':x1" value="'+ld.x1+'"></label><label>終了 x2 (m)<input type="number" step="any" data-load="'+i+':x2" value="'+ld.x2+'"></label>';
+  if(ld.type==='moment')h+='<label>M (kN·m)<input type="number" step="any" data-load="'+i+':M" value="'+ld.M+'"></label><label>位置 x (m)<input type="number" step="any" data-load="'+i+':x" value="'+ld.x+'"></label>';
+  h+='<button class="small del" data-load-del="'+i+'">削除</button></div>';
+  return h;
+ }).join('')||'<p class="note">荷重がありません。</p>';
+ bindInputs();
+}
+function chart(el,samples,key,unit,color){
+ var W=760,H=220,pad=36;
+ var xs=samples.map(function(s){return s.x}),ys=samples.map(function(s){return s[key]});
+ var xmax=Math.max.apply(null,xs),ymax=Math.max.apply(null,ys.map(Math.abs))||1;
+ var X=function(x){return pad+(W-2*pad)*x/xmax};
+ var Y=function(y){return H/2-(H/2-pad)*y/ymax};
+ var pts=samples.map(function(s){return X(s.x).toFixed(1)+','+Y(s[key]).toFixed(1)}).join(' ');
+ var area=pad+','+(H/2)+' '+pts+' '+(W-pad)+','+(H/2);
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img">'
+  +'<polygon points="'+area+'" fill="'+color+'" opacity="0.15"></polygon>'
+  +'<line x1="'+pad+'" y1="'+(H/2)+'" x2="'+(W-pad)+'" y2="'+(H/2)+'" stroke="#94a3b8"></line>'
+  +'<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5"></polyline>'
+  +'<text x="'+pad+'" y="18" font-size="13" fill="#5b6b7a">最大 '+ymax.toPrecision(3)+' '+unit+'</text>'
+  +'<text x="'+pad+'" y="'+(H-8)+'" font-size="13" fill="#5b6b7a">0</text>'
+  +'<text x="'+(W-pad-30)+'" y="'+(H-8)+'" font-size="13" fill="#5b6b7a">L='+xmax+' m</text></svg>';
+}
+function fmt(v,d){return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
+function calc(){
+ var c=collect();
+ $('error').textContent='';
+ try{
+  var I=BeamSolver.sectionI(c.shape,c.dims);
+  var EI=c.E*1e6*I*1e-12;
+  var depth=c.shape==='rectangle'?c.dims.h:c.shape==='circle'?c.dims.d:c.shape==='pipe'?c.dims.D:c.dims.H;
+  var Z=I/(depth/2);
+  $('section-info').textContent='断面二次モーメント I = '+I.toExponential(3)+' mm⁴、断面係数 Z = '+Z.toExponential(3)+' mm³、EI = '+fmt(EI,1)+' kN·m²';
+  var r=BeamSolver.solveBeam({L:c.L,EI:EI,supports:c.supports,loads:c.loads});
+  var cards=r.reactions.map(function(rc){
+   var t='<div><span>支点反力（x='+rc.x+' m、'+(rc.type==='fixed'?'固定':'単純')+'）</span><b>'+fmt(rc.R,3)+' kN</b>';
+   if(rc.type==='fixed')t+='<span>固定端モーメント '+fmt(rc.M,3)+' kN·m</span>';
+   return t+'</div>';
+  });
+  cards.push('<div><span>最大曲げモーメント（x='+fmt(r.maxMoment.x,2)+' m）</span><b>'+fmt(r.maxMoment.value,3)+' kN·m</b></div>');
+  cards.push('<div><span>最大せん断力（x='+fmt(r.maxShear.x,2)+' m）</span><b>'+fmt(r.maxShear.value,3)+' kN</b></div>');
+  cards.push('<div><span>最大たわみ（x='+fmt(r.maxDeflection.x,2)+' m、下向き正）</span><b>'+fmt(-r.maxDeflection.value*1000,3)+' mm</b></div>');
+  var sigma=Math.abs(r.maxMoment.value)*1e6/Z;
+  cards.push('<div><span>最大曲げ応力（参考値）</span><b>'+fmt(sigma,1)+' N/mm²</b></div>');
+  $('results').innerHTML=cards.join('');
+  var defl=r.samples.map(function(s){return{x:s.x,v:-s.v*1000}});
+  chart($('chart-deflection'),defl,'v','mm','#2563eb');
+  chart($('chart-moment'),r.samples,'M','kN·m','#dc2626');
+  chart($('chart-shear'),r.samples,'V','kN','#059669');
+ }catch(e){
+  $('results').innerHTML='';
+  $('error').textContent=e.message==='unstable'
+   ?'支点条件が不安定で計算できません。支点の種類と位置を確認してください（例：単純支持1つだけでは回転を止められません）。'
+   :'入力値を確認してください。';
+ }
+}
+function bindInputs(){
+ document.querySelectorAll('input,select').forEach(function(el){
+  el.oninput=el.onchange=function(){
+   if(el.dataset.supType!==undefined&&el.dataset.supType!==null&&el.hasAttribute('data-sup-type'))state.supports[+el.dataset.supType].type=el.value;
+   if(el.hasAttribute('data-sup-x'))state.supports[+el.dataset.supX].x=num(el.value);
+   if(el.hasAttribute('data-load')){var p=el.dataset.load.split(':');state.loads[+p[0]][p[1]]=num(el.value)}
+   calc();
+  };
+ });
+ document.querySelectorAll('[data-sup-del]').forEach(function(b){b.onclick=function(){state.supports.splice(+b.dataset.supDel,1);renderSupports();calc()}});
+ document.querySelectorAll('[data-load-del]').forEach(function(b){b.onclick=function(){state.loads.splice(+b.dataset.loadDel,1);renderLoads();calc()}});
+}
+$('shape').addEventListener('change',function(){renderDims();calc()});
+$('add-support').addEventListener('click',function(){state.supports.push({type:'simple',x:num($('L').value)});renderSupports();calc()});
+document.querySelectorAll('[data-add-load]').forEach(function(b){
+ b.addEventListener('click',function(){
+  var L=num($('L').value),t=b.dataset.addLoad;
+  if(t==='point')state.loads.push({type:'point',P:1,x:L/2});
+  if(t==='uniform')state.loads.push({type:'uniform',w:1,x1:0,x2:L});
+  if(t==='moment')state.loads.push({type:'moment',M:1,x:L/2});
+  renderLoads();calc();
+ });
+});
+var presets={
+ 'ss-point':{supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'point',P:1,x:1}]},
+ 'ss-uniform':{supports:[{type:'simple',x:0},{type:'simple',x:2}],loads:[{type:'uniform',w:1,x1:0,x2:2}]},
+ 'cant-point':{supports:[{type:'fixed',x:0}],loads:[{type:'point',P:1,x:2}]},
+ 'cant-uniform':{supports:[{type:'fixed',x:0}],loads:[{type:'uniform',w:1,x1:0,x2:2}]}
+};
+document.querySelectorAll('[data-preset]').forEach(function(b){
+ b.addEventListener('click',function(){
+  $('L').value=2;
+  state=JSON.parse(JSON.stringify(presets[b.dataset.preset]));
+  renderSupports();renderLoads();calc();
+ });
+});
+$('save-json').addEventListener('click',function(){
+ var blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hari-lab-condition.json';a.click();
+ URL.revokeObjectURL(a.href);
+});
+$('load-json').addEventListener('change',function(ev){
+ var f=ev.target.files[0];if(!f)return;
+ f.text().then(function(t){
+  var c=JSON.parse(t);
+  $('L').value=c.L;$('E').value=c.E;$('shape').value=c.shape;renderDims();
+  Object.keys(c.dims||{}).forEach(function(k){
+   var el=document.querySelector('[data-dim="'+k+'"]');if(el)el.value=c.dims[k];
+  });
+  state={supports:c.supports||[],loads:c.loads||[]};
+  renderSupports();renderLoads();calc();
+ }).catch(function(){$('error').textContent='JSONを読み込めませんでした。'});
+});
+renderDims();renderSupports();renderLoads();calc();
+})();
+</script>
+</body>
+</html>
