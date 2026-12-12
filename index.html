@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/">
 <title>はりの実験室｜反力・曲げモーメント・たわみを図で学ぶ</title>
 <meta name="description" content="支点と荷重を図から編集して、支点反力・曲げモーメント・せん断力・たわみを確認できる材料力学の学習用ツール。単純支持・片持ち、集中荷重・等分布荷重の公式集つき。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/">
 <meta property="og:title" content="はりの実験室｜反力・曲げモーメント・たわみを図で学ぶ">
 <meta property="og:description" content="支点と荷重を図から編集して、支点反力・曲げモーメント・せん断力・たわみを確認できる材料力学の学習用ツール。単純支持・片持ち、集中荷重・等分布荷重の公式集つき。">
 <meta property="og:locale" content="ja_JP">
@@ -23,7 +25,7 @@
     {"@type":"Question","name":"計算の前提は何ですか？","acceptedAnswer":{"@type":"Answer","text":"線形弾性材料、微小変形、はり理論（断面は変形後も平面を保つ等の仮定）に基づきます。自重は荷重として入力しない限り含まれません。"}},
     {"@type":"Question","name":"たわみが「表示範囲外」になります。","acceptedAnswer":{"@type":"Answer","text":"たわみ図の表示範囲（目盛り）を広げてください。片持ち梁など、たわみが大きくなる条件で起こります。"}},
     {"@type":"Question","name":"手計算と値が少し違います。","acceptedAnswer":{"@type":"Answer","text":"表示の丸め（有効桁）による差か、断面二次モーメントIの取り方をご確認ください。長方形断面では I = bh³/12 です。"}},
-    {"@type":"Question","name":"条件を保存・共有できますか？","acceptedAnswer":{"@type":"Answer","text":"JSON形式で保存できます。共有用URLは今後の改善候補です。"}}
+    {"@type":"Question","name":"条件を保存・共有できますか？","acceptedAnswer":{"@type":"Answer","text":"JSON形式で保存できます。また、計算ページの『条件の共有リンクを作る』で、条件を埋め込んだURLをコピーして共有できます。"}}
   ]
 }
 </script>
@@ -682,12 +684,6 @@
       </table>
       <p class="formula-foot">たわみは下向きの大きさを示しています。同じ荷重でも、片持ちは単純支持よりたわみがずっと大きくなります。係数の違い（48と3、384と8）を計算ページで体感してみてください。</p>
 
-      <!-- ▼▼ 広告枠 1：AdSense等の広告コードはこのコメントの下に貼り付け ▼▼ -->
-      <div class="ad-slot" aria-label="広告枠">
-        <span class="ad-label">広告</span>
-        <p></p>
-      </div>
-      <!-- ▲▲ 広告枠 1 ここまで ▲▲ -->
     </div>
   </section>
 
@@ -727,45 +723,9 @@
           <summary><span class="q">Q.</span>条件を保存・共有できますか？
             <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
-          <p class="a">JSON形式で保存できます。共有用URLは今後の改善候補です。</p>
+          <p class="a">JSON形式で保存できます。また、計算ページの『条件の共有リンクを作る』で、条件を埋め込んだURLをコピーして共有できます。</p>
         </details>
       </div>
-    </div>
-  </section>
-
-  <!-- ===================== おすすめ教材（PR） ===================== -->
-  <section class="block" id="books" aria-labelledby="books-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-rule"></div>
-        <h2 id="books-h">おすすめ教材<span class="pr-badge">PR</span></h2>
-        <p>図で感覚をつかんだあと、式の導出や演習問題で固めるための教材カテゴリです。</p>
-      </div>
-      <div class="pr-list">
-        <!-- アフィリエイトリンクは各 href="#" を実際のURLに差し替え -->
-        <article class="pr-item">
-          <div class="pr-body">
-            <h3>材料力学の入門書</h3>
-            <p>応力・ひずみからはりのたわみまで、公式の導出を追える一冊。計算ページの結果と見比べながら読むのがおすすめです。</p>
-          </div>
-          <a class="pr-link" href="#" rel="sponsored nofollow">教材を見る</a>
-        </article>
-        <article class="pr-item">
-          <div class="pr-body">
-            <h3>構造力学・材料力学の演習問題集</h3>
-            <p>反力やモーメント図を手で描く練習に。解いた答えは計算ページでそのまま答え合わせできます。</p>
-          </div>
-          <a class="pr-link" href="#" rel="sponsored nofollow">教材を見る</a>
-        </article>
-        <article class="pr-item">
-          <div class="pr-body">
-            <h3>関数電卓</h3>
-            <p>断面二次モーメントやたわみの手計算に。分数・べき乗の入力がしやすいモデルが便利です。</p>
-          </div>
-          <a class="pr-link" href="#" rel="sponsored nofollow">教材を見る</a>
-        </article>
-      </div>
-      <p class="pr-note">※ 教材リンクは準備中です。リンク先が設定され次第、こちらからご覧いただけます。</p>
     </div>
   </section>
 
@@ -805,12 +765,6 @@
         </ul>
       </div>
 
-      <!-- ▼▼ 広告枠 2：AdSense等の広告コードはこのコメントの下に貼り付け ▼▼ -->
-      <div class="ad-slot" aria-label="広告枠">
-        <span class="ad-label">広告</span>
-        <p></p>
-      </div>
-      <!-- ▲▲ 広告枠 2 ここまで ▲▲ -->
 
       <div class="cta-band">
         <h2>支点と荷重を置いて、確かめてみましょう</h2>
@@ -834,7 +788,6 @@
         <a href="#guide">使い方</a>
         <a href="#formulas">公式集</a>
         <a href="#faq">FAQ</a>
-        <a href="#books">おすすめ教材</a>
         <a href="#about">このサイトについて</a>
         <a href="#privacy">プライバシーポリシー</a>
         <a href="calc.html">計算ページ</a>
