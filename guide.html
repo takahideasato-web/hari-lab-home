@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方｜はりの実験室</title>
+<meta name="description" content="はりの実験室の操作手順、支点と荷重の設定、たわみ・反力・曲げモーメント・せん断力の読み方。">
+<link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/guide.html">
+<meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/guide.html">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./reference.css">
+</head>
+<body>
+<header class="wrap">
+  <p class="brand">はりの実験室</p>
+  <nav aria-label="サイト内"><a href="./">トップ</a> <a href="calc.html">計算ページ</a> <a href="formulas.html">公式集</a> <a href="guide.html" aria-current="page">使い方</a> <a href="faq.html">よくある質問</a></nav>
+</header>
+<main class="wrap">
+  <h1>使い方</h1>
+  <p class="notice">本サイトは学習用です。実際の構造設計や安全判断には使用しないでください。</p>
+  <h2>計算の手順</h2>
+  <ol>
+    <li><a href="calc.html">計算ページ</a>を開き、「橋みたいに」「棚みたいに」「雪をのせる」から近い例を選びます。</li>
+    <li>梁の長さを設定し、「断面・材質」で断面寸法とヤング率を入力します。</li>
+    <li>「支点」「荷重」タブで種類・位置・値を設定します。梁の途中に位置の目印を加えるには「節点」を使います。節点を追加しても梁は連続したままです。</li>
+    <li>大まかに設定するにはスライダーを動かし、細かく合わせるには数値欄か −／＋ を使います。変更に応じて結果が更新されます。</li>
+    <li>再編集する条件は「JSONを保存」で書き出し、「JSONを開く」で復元します。「条件の共有リンクを作る」では条件入りのURLをコピーできます。</li>
+  </ol>
+  <h2>支点と荷重</h2>
+  <dl class="panel">
+    <dt>単純支持</dt><dd>上下の移動を止め、回転を許します。</dd>
+    <dt>固定</dt><dd>上下の移動と回転を止めます。</dd>
+    <dt>集中荷重（kN）</dt><dd>指定の1点に力を加えます。正は下向きです。</dd>
+    <dt>等分布荷重（kN/m）</dt><dd>開始位置から終了位置まで一定の強さで加えます。正は下向きです。</dd>
+    <dt>集中モーメント（kN·m）</dt><dd>指定の1点に回転させる作用を加えます。正は時計回りです。</dd>
+  </dl>
+  <h2>結果の読み方</h2>
+  <ul>
+    <li>最大たわみは変位の大きさ（mm）です。「詳しい結果」で左端からの位置を確認できます。たわみ図の目盛りも確認してください。</li>
+    <li>支点反力には上下の向きが表示され、固定支点では回転方向と反力モーメントも表示されます。</li>
+    <li>曲げモーメント図は下側を引っ張る曲げが正です。せん断力図は左側の部分を切り出した場合に、切断面で下向きに働く向きが正です。</li>
+    <li><a href="formulas.html">公式集の計算例</a>を開くと、入力条件を再現して手計算と照合できます。</li>
+  </ul>
+  <h2>よくあるつまずき</h2>
+  <ul>
+    <li>「計算できません」が出たときは、梁の上下移動と回転を拘束できるように、離れた単純支持2点または固定支点などを設定します。</li>
+    <li>「表示範囲外」が出たときは、たわみの目盛りを自動か、より広い範囲に切り替えます。</li>
+    <li>梁長を変えると支点・荷重・節点の位置は比例して動きます。左端からの距離を維持するには、長さ変更後に位置の数値を入力し直します。</li>
+    <li>単純支持に下向きの反力が出た場合、置くだけの支えでは浮き上がる可能性があります。</li>
+  </ul>
+  <p><a href="faq.html">よくある質問を読む</a></p>
+</main>
+<footer class="wrap"><a href="./">トップへ戻る</a> · <a href="calc.html">計算ページを開く</a></footer>
+</body>
+</html>

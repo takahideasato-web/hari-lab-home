@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>よくある質問｜はりの実験室</title>
+<meta name="description" content="はりの実験室の計算の前提、たわみ図の表示、手計算との差、条件の保存・共有についてのよくある質問。">
+<link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/faq.html">
+<meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/faq.html">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./reference.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"実際の設計に使えますか？","acceptedAnswer":{"@type":"Answer","text":"使えません。本サイトは学習用です。実際の設計では、材料のばらつき、安全率、法規・規格、接合部や座屈など、本サイトで扱っていない条件が決定的に重要になります。"}},
+    {"@type":"Question","name":"計算の前提は何ですか？","acceptedAnswer":{"@type":"Answer","text":"線形弾性材料、微小変形、はり理論（断面は変形後も平面を保つ等の仮定）に基づきます。自重は荷重として入力しない限り含まれません。"}},
+    {"@type":"Question","name":"たわみが「表示範囲外」になります。","acceptedAnswer":{"@type":"Answer","text":"たわみ図の表示範囲（目盛り）を広げてください。片持ち梁など、たわみが大きくなる条件で起こります。"}},
+    {"@type":"Question","name":"手計算と値が少し違います。","acceptedAnswer":{"@type":"Answer","text":"表示の丸め（有効桁）による差か、断面二次モーメントIの取り方をご確認ください。長方形断面では I = bh³/12 です。"}},
+    {"@type":"Question","name":"条件を保存・共有できますか？","acceptedAnswer":{"@type":"Answer","text":"JSON形式で保存できます。また、計算ページの『条件の共有リンクを作る』で、条件を埋め込んだURLをコピーして共有できます。"}}
+  ]
+}
+</script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand">はりの実験室</p>
+  <nav aria-label="サイト内"><a href="./">トップ</a> <a href="calc.html">計算ページ</a> <a href="formulas.html">公式集</a> <a href="guide.html">使い方</a> <a href="faq.html" aria-current="page">よくある質問</a></nav>
+</header>
+<main class="wrap">
+  <h1>よくある質問</h1>
+  <p class="notice">本サイトは学習用です。実際の構造設計や安全判断には使用しないでください。</p>
+  <details class="panel">
+    <summary>実際の設計に使えますか？</summary>
+    <p>使えません。本サイトは学習用です。実際の設計では、材料のばらつき、安全率、法規・規格、接合部や座屈など、本サイトで扱っていない条件が決定的に重要になります。</p>
+  </details>
+  <details class="panel">
+    <summary>計算の前提は何ですか？</summary>
+    <p>線形弾性材料、微小変形、はり理論（断面は変形後も平面を保つ等の仮定）に基づきます。自重は荷重として入力しない限り含まれません。</p>
+  </details>
+  <details class="panel">
+    <summary>たわみが「表示範囲外」になります。</summary>
+    <p>たわみ図の表示範囲（目盛り）を広げてください。片持ち梁など、たわみが大きくなる条件で起こります。</p>
+  </details>
+  <details class="panel">
+    <summary>手計算と値が少し違います。</summary>
+    <p>表示の丸め（有効桁）による差か、断面二次モーメントIの取り方をご確認ください。長方形断面では I = bh³/12 です。</p>
+  </details>
+  <details class="panel">
+    <summary>条件を保存・共有できますか？</summary>
+    <p>JSON形式で保存できます。また、計算ページの『条件の共有リンクを作る』で、条件を埋め込んだURLをコピーして共有できます。</p>
+  </details>
+</main>
+<footer class="wrap"><a href="./">トップへ戻る</a> · <a href="calc.html">計算ページを開く</a></footer>
+</body>
+</html>
