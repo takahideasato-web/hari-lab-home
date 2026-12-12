@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公式集｜はりの実験室</title>
+<meta name="description" content="単純支持・片持ち・両端固定の反力、曲げモーメント、最大たわみの公式と、計算ページで再現できる9つの計算例。">
+<link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/formulas.html">
+<meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/formulas.html">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./reference.css">
+</head>
+<body>
+<header class="wrap">
+  <p class="brand">はりの実験室</p>
+  <nav aria-label="サイト内"><a href="./">トップ</a> <a href="calc.html">計算ページ</a> <a href="formulas.html" aria-current="page">公式集</a> <a href="guide.html">使い方</a> <a href="faq.html">よくある質問</a></nav>
+</header>
+<main class="wrap">
+  <h1>公式集</h1>
+  <p class="notice">本サイトは学習用です。実際の構造設計や安全判断には使用しないでください。</p>
+  <p>一定断面の梁に対する線形弾性・微小変形の公式です。位置 x は左端から測ります。片持ちの固定端は左側です。</p>
+  <p>L は梁長、P は下向きの集中荷重、w は下向きの全長等分布荷重、C は時計回りの集中モーメント、a は荷重点の位置、b = L − a です。反力は上向き、反力モーメントは時計回り、曲げモーメントは下側を引っ張る向きを正とします。最大曲げモーメントは絶対値が最大の断面の符号付き値を示します。</p>
+  <h2 id="formula-table">ケース別の公式</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="formula-table">
+    <table>
+      <thead><tr><th scope="col">ケース</th><th scope="col">反力と反力モーメント</th><th scope="col">最大曲げモーメント</th><th scope="col">最大たわみの大きさ</th></tr></thead>
+      <tbody>
+      <tr>
+        <th scope="row"><a href="#simple-center">単純支持・中央集中荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左右 P/2</td><td>PL/4（中央）</td><td>PL³/(48EI)（中央）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#simple-spread">単純支持・全長等分布荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A1%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左右 wL/2</td><td>wL²/8（中央）</td><td>5wL⁴/(384EI)（中央）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#cantilever-tip">片持ち・先端集中荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A100%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左固定端 P、反力モーメント −PL</td><td>−PL（左固定端）</td><td>PL³/(3EI)（自由端）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#cantilever-spread">片持ち・全長等分布荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A0.8%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左固定端 wL、反力モーメント −wL²/2</td><td>−wL²/2（左固定端）</td><td>wL⁴/(8EI)（自由端）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#fixed-center">両端固定・中央集中荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左右 P/2、反力モーメント 左 −PL/8・右 +PL/8</td><td>両端 −PL/8、中央 +PL/8（同じ絶対値）</td><td>PL³/(192EI)（中央）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#fixed-spread">両端固定・全長等分布荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A1%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左右 wL/2、反力モーメント 左 −wL²/12・右 +wL²/12</td><td>−wL²/12（両端）。中央は +wL²/24</td><td>wL⁴/(384EI)（中央）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#cantilever-inner">片持ち・中間集中荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左固定端 P、反力モーメント −Pa</td><td>−Pa（左固定端）</td><td>Pa²(3L − a)/(6EI)（自由端）</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#simple-inner">単純支持・任意位置の集中荷重</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A25%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左 Pb/L、右 Pa/L</td><td>Pab/L（荷重点 x = a）</td><td>Ps(L² − s²)³ᐟ²/(9√3 LEI)。s = min(a, b)、z = √((L² − s²)/3)。位置は a ≤ b で x = L − z、a &gt; b で x = z。</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="#simple-moment">単純支持・集中モーメント</a><br><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22moment%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この条件で計算</a></th>
+        <td>左 −C/L、右 +C/L</td><td>荷重点の左側 −Ca/L、右側 +Cb/L のうち絶対値が大きい方</td><td>下のたわみ式を使い、候補点の |v| を比較。</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>集中モーメントの最大たわみ</h2>
+  <p>0 &lt; a &lt; L とし、⟨x − a⟩ = max(0, x − a)、k = b²/(2L) − L/6 とおきます。下向きを正としたたわみは v(x) = (C/EI)[x³/(6L) − ⟨x − a⟩²/2 + kx] です。</p>
+  <p>最大たわみの位置は、x = a、両端、および v′(x) = 0 となる点のうち、|v(x)| が最大になる点です。左区間では x²/(2L) + k = 0、右区間では x²/(2L) − (x − a) + k = 0 を解き、各区間に入る根を採用します。中央に作用する場合、最大値の大きさは |C|L²/(72√3 EI) で、位置は L/√12 と L − L/√12 です。</p>
+  <h2>計算例</h2>
+  <p>全例で L = 2 m、E = 200 GPa、長方形断面 50 × 80 mm とします。たわみ式は N・mm 系で計算し、E = 200,000 N/mm²、I = 50 × 80³/12 mm⁴、1 kN/m = 1 N/mm を使います。</p>
+  <p>数値は計算ページの表示桁に丸めています。計算ページはたわみを評価点で比較し、最大値が同じ位置が複数ある場合も代表の1点を表示します。</p>
+  <section class="panel" id="simple-center">
+    <h3>単純支持・中央集中荷重</h3>
+    <p>P = 1 kN</p>
+    <ul>
+      <li>反力：左右：1/2 = 0.500 kN</li>
+      <li>曲げモーメント：1 × 2/4 = +0.500 kN·m（x = 1.00 m）</li>
+      <li>最大たわみ：1,000 × 2,000³/(48EI) ≈ <strong>0.391 mm</strong>（x = 1.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="simple-spread">
+    <h3>単純支持・全長等分布荷重</h3>
+    <p>w = 1 kN/m</p>
+    <ul>
+      <li>反力：左右：1 × 2/2 = 1.000 kN</li>
+      <li>曲げモーメント：1 × 2²/8 = +0.500 kN·m（x = 1.00 m）</li>
+      <li>最大たわみ：5 × 1 × 2,000⁴/(384EI) ≈ <strong>0.488 mm</strong>（x = 1.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A1%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="cantilever-tip">
+    <h3>片持ち・先端集中荷重</h3>
+    <p>P = 1 kN</p>
+    <ul>
+      <li>反力：左：1.000 kN、−1 × 2 = −2.000 kN·m</li>
+      <li>曲げモーメント：−1 × 2 = −2.000 kN·m（x = 0 m）</li>
+      <li>最大たわみ：1,000 × 2,000³/(3EI) ≈ <strong>6.250 mm</strong>（x = 2.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A100%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="cantilever-spread">
+    <h3>片持ち・全長等分布荷重</h3>
+    <p>w = 0.8 kN/m</p>
+    <ul>
+      <li>反力：左：0.8 × 2 = 1.600 kN、−0.8 × 2²/2 = −1.600 kN·m</li>
+      <li>曲げモーメント：−0.8 × 2²/2 = −1.600 kN·m（x = 0 m）</li>
+      <li>最大たわみ：0.8 × 2,000⁴/(8EI) ≈ <strong>3.750 mm</strong>（x = 2.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A0.8%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="fixed-center">
+    <h3>両端固定・中央集中荷重</h3>
+    <p>P = 1 kN</p>
+    <ul>
+      <li>反力：左右：1/2 = 0.500 kN、反力モーメント：左 −0.250・右 +0.250 kN·m</li>
+      <li>曲げモーメント：1 × 2/8 = 0.250 kN·m（絶対値、両端と中央）</li>
+      <li>最大たわみ：1,000 × 2,000³/(192EI) ≈ <strong>0.098 mm</strong>（x = 1.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="fixed-spread">
+    <h3>両端固定・全長等分布荷重</h3>
+    <p>w = 1 kN/m</p>
+    <ul>
+      <li>反力：左右：1 × 2/2 = 1.000 kN、反力モーメント：左 −0.333・右 +0.333 kN·m</li>
+      <li>曲げモーメント：−1 × 2²/12 = −0.333 kN·m（両端）</li>
+      <li>最大たわみ：1 × 2,000⁴/(384EI) ≈ <strong>0.098 mm</strong>（x = 1.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22spread%22%2C%22x%22%3A0%2C%22force%22%3A1%2C%22end%22%3A100%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="cantilever-inner">
+    <h3>片持ち・中間集中荷重</h3>
+    <p>P = 1 kN、a = 1 m</p>
+    <ul>
+      <li>反力：左：1.000 kN、−1 × 1 = −1.000 kN·m</li>
+      <li>曲げモーメント：−1 × 1 = −1.000 kN·m（x = 0 m）</li>
+      <li>最大たわみ：1,000 × 1,000² × (3 × 2,000 − 1,000)/(6EI) ≈ <strong>1.953 mm</strong>（x = 2.00 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22fixed%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="simple-inner">
+    <h3>単純支持・任意位置の集中荷重</h3>
+    <p>P = 1 kN、a = 0.5 m、b = 1.5 m</p>
+    <ul>
+      <li>反力：左：1 × 1.5/2 = 0.750 kN、右：1 × 0.5/2 = 0.250 kN</li>
+      <li>曲げモーメント：1 × 0.5 × 1.5/2 = +0.375 kN·m（x = 0.50 m）</li>
+      <li>最大たわみ：1,000 × 500 × (2,000² − 500²)³ᐟ²/(9√3 × 2,000 EI) ≈ <strong>0.273 mm</strong>（x = 2 − √((2² − 0.5²)/3) ≈ 0.88 m）</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22point%22%2C%22x%22%3A25%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+  <section class="panel" id="simple-moment">
+    <h3>単純支持・集中モーメント</h3>
+    <p>C = 1 kN·m（時計回り）、a = b = 1 m</p>
+    <ul>
+      <li>反力：左：−1/2 = −0.500 kN、右：+1/2 = +0.500 kN</li>
+      <li>曲げモーメント：左側 −1 × 1/2 = −0.500 kN·m、右側 +0.500 kN·m（x = 1.00 m）</li>
+      <li>最大たわみ：1,000,000 × 2,000²/(72√3 EI) ≈ <strong>0.075 mm</strong>（x = L/√12 または L − L/√12（約 0.58 m または 1.42 m））</li>
+    </ul>
+    <p><a href="calc.html#model=%7B%22format%22%3A%22beam-play-lab%22%2C%22version%22%3A1%2C%22scale%22%3A0%2C%22model%22%3A%7B%22length%22%3A2%2C%22e%22%3A200%2C%22width%22%3A50%2C%22height%22%3A80%2C%22nodes%22%3A%5B%5D%2C%22supports%22%3A%5B%7B%22x%22%3A0%2C%22type%22%3A%22simple%22%7D%2C%7B%22x%22%3A100%2C%22type%22%3A%22simple%22%7D%5D%2C%22loads%22%3A%5B%7B%22type%22%3A%22moment%22%2C%22x%22%3A50%2C%22force%22%3A1%7D%5D%7D%2C%22baseline%22%3Anull%7D">この計算例を開く</a></p>
+  </section>
+</main>
+<footer class="wrap"><a href="./">トップへ戻る</a> · <a href="calc.html">計算ページを開く</a></footer>
+</body>
+</html>
