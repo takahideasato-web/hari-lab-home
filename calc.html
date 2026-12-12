@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CwY3jX4wU8fWSOIWQWIfAZkFKgcM5fsNcrFpy8rEDnc=' 'sha256-SqFzPa2pd8WDpnigcPWeUQ/CooIn1NdcdxHokoeZ2L8=' 'sha256-8yezJ+WZHWNUQzuGJRzSbzFfF/6ReMSMl/vfxefSZT8=' 'sha256-8flU8Q5uHJ8bWQMQXBYjSo5FKqzSPNi0B3s+ZJ2jDRU=' 'sha256-U9dIJy9eEx/3SpmMTYhDyaJNUVGb6UlOeseyQrlDNXY='; style-src 'self' 'sha256-XPdiPPr7CC1rEFXCFH3FPZUVa89Kvq6SbrQKcGXEFDE='; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'"><meta name="referrer" content="no-referrer"><title>はりの実験室｜梁のたわみ・反力を計算する無料ツール</title><meta name="description" content="梁の長さ・断面・材質・支点・荷重を変え、たわみ・支点反力・曲げモーメント・せん断力を図で確認できる無料の学習用ツールです。スマホ対応、計算書・JSON出力付き。"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/calc.html"><meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/calc.html"><style>:root{background:#eef4f9;color:#182d44;font:16px/1.5 system-ui,sans-serif;--ink:#182d44;--muted:#475d73;--blue:#1545a2;--cyan:#006d79;--pink:#be3666;--border:#c3d1df}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{color:var(--ink);cursor:pointer;touch-action:manipulation}button:disabled{opacity:.48;cursor:not-allowed}:focus-visible{outline:3px solid #b94908;outline-offset:2px}.wrap{width:min(calc(100% - 28px),1120px);margin-inline:auto}header{display:flex;align-items:center;gap:9px;padding:13px 0}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:#134a99;color:white}.tag{margin-left:auto;border:1px solid var(--border);padding:3px 9px;border-radius:30px;color:var(--muted);font-size:.82rem}main{padding-bottom:26px}.intro{padding:10px 0 15px}.over{letter-spacing:.14em;color:var(--cyan);font-weight:820;font-size:.79rem;margin:0 0 5px}h1{font-size:clamp(1.8rem,5vw,3.15rem);line-height:1.08;margin:0;letter-spacing:-.035em}h2{font-size:1.2rem;margin:0}p{margin:.5rem 0}.intro p:last-child{color:var(--muted)}.mobile{display:none}.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pills button,.soft,.add,.remove{border:1px solid var(--border);background:#f8fbff;border-radius:10px;padding:8px 11px;min-height:44px;font-weight:750}.pills button.selected{background:#1545a2;color:white;border-color:#1545a2}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);align-items:start;gap:12px}.card{min-width:0;background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px}.visual-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pill{background:#e5f4f0;color:#08574e;border-radius:20px;font-size:.83rem;padding:3px 9px}svg{display:block;width:100%;height:auto}#scene{margin:9px 0;background:#eff6fc;border-radius:12px;border:1px solid #dae5ef}.legend{display:flex;gap:11px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.legend i{display:inline-block;width:13px;height:4px;border-radius:3px;vertical-align:middle}.original{background:#27495f}.deformed{background:#006d79}.load{background:#be3666}.small{color:var(--muted);font-size:.82rem}.readout{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.readout div{background:#eaf3ff;border-radius:10px;padding:8px;font-size:.85rem}.readout strong,.readout span{display:block}.readout strong{font-size:1.38rem;font-variant-numeric:tabular-nums}.notice{background:#fff2d5;border-radius:8px;padding:7px;font-size:.86rem}.tabs{margin:12px 0 6px}.tabs button{flex:1;white-space:nowrap;padding-inline:6px}.slider{padding:8px 0 2px}.slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.slider label{font-weight:740}.slider output{font-variant-numeric:tabular-nums;background:#e9f2ff;border-radius:6px;padding:1px 7px;white-space:nowrap}.slider input{display:block;width:100%;height:38px;margin:0;accent-color:#1545a2;cursor:ew-resize}.entry{background:#f7fafd;border:1px solid #dce5ef;border-radius:10px;padding:8px;margin-bottom:7px}.entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.remove{color:#912a47;background:white;padding-inline:9px;font-size:.85rem}.soft{padding:5px 8px;font-size:.85rem}.add{width:100%;border-style:dashed}.select{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}.select button{flex:1;min-height:44px;border:1px solid #adbed1;background:#fff;border-radius:7px;padding:5px;font-weight:660}.select button[aria-pressed=true]{background:#dcecff;border-color:#1554a1;color:#143678}summary{cursor:pointer;min-height:42px;padding:10px 0;font-weight:730}details[open] summary{margin-bottom:6px}.foot{margin-top:12px;padding:0 12px;border:1px solid var(--border);border-radius:9px;color:var(--muted)}.foot a{color:var(--blue)}.lines{margin-top:5px}[hidden]{display:none!important}@media(max-width:770px){.layout{grid-template-columns:1fr}.wrap{width:calc(100% - 20px)}.card{padding:10px}.intro{padding-top:2px}h1{font-size:clamp(1.7rem,7.6vw,2.5rem)}.intro p:last-child{font-size:.91rem}.tag{font-size:.76rem}header{padding:8px 0}.pills button{padding:6px 8px}.readout{margin:6px 0}.showcase details:not([open]) summary{padding:5px 0;min-height:33px}.legend{font-size:.78rem}.showcase .small{margin:.2em 0}}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CwY3jX4wU8fWSOIWQWIfAZkFKgcM5fsNcrFpy8rEDnc=' 'sha256-SqFzPa2pd8WDpnigcPWeUQ/CooIn1NdcdxHokoeZ2L8=' 'sha256-mCb5jUKFOdk8BSgeScP1xvyzneRSsa61FGuMUSuAyoI=' 'sha256-P8vJ3kMy4Ge4ZtULxiB6OvRu6UDsWHrQufhNA2mTTPM=' 'sha256-U9dIJy9eEx/3SpmMTYhDyaJNUVGb6UlOeseyQrlDNXY='; style-src 'self' 'sha256-JCrInOUCYFI3mGpJJNgqWQ0kTjhjrhYPei07WCueLnk='; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'"><meta name="referrer" content="no-referrer"><title>はりの実験室｜梁のたわみ・反力を計算する無料ツール</title><meta name="description" content="梁の長さ・断面・材質・支点・荷重を変え、たわみ・支点反力・曲げモーメント・せん断力を図で確認できる無料の学習用ツールです。スマホ対応、計算書・JSON出力付き。"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="canonical" href="https://takahideasato-web.github.io/hari-lab-home/calc.html"><meta property="og:url" content="https://takahideasato-web.github.io/hari-lab-home/calc.html"><style>:root{background:#eef4f9;color:#182d44;font:16px/1.5 system-ui,sans-serif;--ink:#182d44;--muted:#475d73;--blue:#1545a2;--cyan:#006d79;--pink:#be3666;--border:#c3d1df}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{color:var(--ink);cursor:pointer;touch-action:manipulation}button:disabled{opacity:.48;cursor:not-allowed}:focus-visible{outline:3px solid #b94908;outline-offset:2px}.wrap{width:min(calc(100% - 28px),1120px);margin-inline:auto}header{display:flex;align-items:center;gap:9px;padding:13px 0}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:#134a99;color:white}.tag{margin-left:auto;border:1px solid var(--border);padding:3px 9px;border-radius:30px;color:var(--muted);font-size:.82rem}main{padding-bottom:26px}.intro{padding:10px 0 15px}.over{letter-spacing:.14em;color:var(--cyan);font-weight:820;font-size:.79rem;margin:0 0 5px}h1{font-size:clamp(1.8rem,5vw,3.15rem);line-height:1.08;margin:0;letter-spacing:-.035em}h2{font-size:1.2rem;margin:0}p{margin:.5rem 0}.intro p:last-child{color:var(--muted)}.mobile{display:none}.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pills button,.soft,.add,.remove{border:1px solid var(--border);background:#f8fbff;border-radius:10px;padding:8px 11px;min-height:44px;font-weight:750}.pills button.selected{background:#1545a2;color:white;border-color:#1545a2}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);align-items:start;gap:12px}.card{min-width:0;background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px}.visual-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pill{background:#e5f4f0;color:#08574e;border-radius:20px;font-size:.83rem;padding:3px 9px}svg{display:block;width:100%;height:auto}#scene{margin:9px 0;background:#eff6fc;border-radius:12px;border:1px solid #dae5ef}.legend{display:flex;gap:11px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.legend i{display:inline-block;width:13px;height:4px;border-radius:3px;vertical-align:middle}.original{background:#27495f}.deformed{background:#006d79}.load{background:#be3666}.small{color:var(--muted);font-size:.82rem}.readout{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.readout div{background:#eaf3ff;border-radius:10px;padding:8px;font-size:.85rem}.readout strong,.readout span{display:block}.readout strong{font-size:1.38rem;font-variant-numeric:tabular-nums}.notice{background:#fff2d5;border-radius:8px;padding:7px;font-size:.86rem}.tabs{margin:12px 0 6px}.tabs button{flex:1;white-space:nowrap;padding-inline:6px}.slider{padding:8px 0 2px}.slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.slider label{font-weight:740}.slider output{font-variant-numeric:tabular-nums;background:#e9f2ff;border-radius:6px;padding:1px 7px;white-space:nowrap}.slider input{display:block;width:100%;height:38px;margin:0;accent-color:#1545a2;cursor:ew-resize}.entry{background:#f7fafd;border:1px solid #dce5ef;border-radius:10px;padding:8px;margin-bottom:7px}.entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.remove{color:#912a47;background:white;padding-inline:9px;font-size:.85rem}.soft{padding:5px 8px;font-size:.85rem}.add{width:100%;border-style:dashed}.select{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}.select button{flex:1;min-height:44px;border:1px solid #adbed1;background:#fff;border-radius:7px;padding:5px;font-weight:660}.select button[aria-pressed=true]{background:#dcecff;border-color:#1554a1;color:#143678}summary{cursor:pointer;min-height:42px;padding:10px 0;font-weight:730}details[open] summary{margin-bottom:6px}.foot{margin-top:12px;padding:0 12px;border:1px solid var(--border);border-radius:9px;color:var(--muted)}.foot a{color:var(--blue)}.lines{margin-top:5px}[hidden]{display:none!important}@media(max-width:770px){.layout{grid-template-columns:1fr}.wrap{width:calc(100% - 20px)}.card{padding:10px}.intro{padding-top:2px}h1{font-size:clamp(1.7rem,7.6vw,2.5rem)}.intro p:last-child{font-size:.91rem}.tag{font-size:.76rem}header{padding:8px 0}.pills button{padding:6px 8px}.readout{margin:6px 0}.showcase details:not([open]) summary{padding:5px 0;min-height:33px}.legend{font-size:.78rem}.showcase .small{margin:.2em 0}}
 
 
 /* 夜間でも値と状態を読み分けやすいダーク配色 */
@@ -32,6 +32,7 @@ svg [stroke="white"]{stroke:#0e1b2a}
 .input-tip{margin:6px 0 8px}.precise{display:grid;grid-template-columns:44px minmax(65px,1fr) auto 44px;gap:5px;align-items:center;margin:0 0 7px}.precise button,.precise input{min-height:44px;border:1px solid #526880;border-radius:8px;color:#e9f3fd;background:#203249}.precise input{width:100%;min-width:0;padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}.precise .unit{color:#b2c6d8;font-size:.82rem}.precise .nudge{font-weight:780}.precise input[aria-invalid=true]{border-color:#ff91b2}
 #reportDialog{border:1px solid #526880;border-radius:13px;padding:10px;background:#142439;color:#e9f3fd;width:min(850px,calc(100% - 16px));max-height:88vh}.report-tools{display:flex;gap:7px;align-items:center;justify-content:space-between;margin-bottom:6px}#reportDialog::backdrop{background:#04101bdc}
 .beam-report{background:white;color:#14273a;padding:12px;font:11pt/1.55 system-ui,sans-serif}.beam-report h1{font-size:24pt}.beam-report h2{font-size:14pt;margin:13px 0 4px;break-after:avoid}.beam-report table{border-collapse:collapse;width:100%;margin:4px 0 10px}.beam-report th,.beam-report td{text-align:left;border:1px solid #b8c6d2;padding:5px;vertical-align:top;overflow-wrap:anywhere}.beam-report th{background:#eef4fa}.beam-report thead{display:table-header-group}.beam-report tr,.beam-report figure{break-inside:avoid}.beam-report figure{margin:8px 0}.beam-report svg{width:100%;max-height:170px}
+.report-section svg{background:#eef4fa;max-width:320px;margin-inline:auto}.report-section svg text{fill:#14273a}.report-section .section-axis{stroke:#694810;stroke-dasharray:5 4}.report-section .section-shape{fill:#d3e5f2;stroke:#183b60}.report-section .section-dimension{stroke:#30445c;fill:none}.report-section svg text{font:13px system-ui,sans-serif}
 /* Report graphics retain their light-paper palette. */
 .beam-report svg [stroke="#dbe8f4"]{stroke:#dbe8f4}.beam-report svg [stroke="#27495f"]{stroke:#27495f}.beam-report svg [stroke="#007b87"]{stroke:#007b87}.beam-report svg [fill="#007b87"]{fill:#007b87}.beam-report svg [stroke="#be3666"]{stroke:#be3666}.beam-report svg [stroke="#164793"]{stroke:#164793}.beam-report svg [fill="#cee4ff"]{fill:#cee4ff}.beam-report svg [fill="#7643b0"]{fill:#7643b0}.beam-report svg [fill="#5d3291"]{fill:#5d3291}.beam-report svg [fill="#164793"]{fill:#164793}.beam-report svg [fill="#9b1f4d"]{fill:#9b1f4d}.beam-report svg [fill="#475d73"]{fill:#475d73}.beam-report svg [stroke="#678299"]{stroke:#678299}.beam-report svg [stroke="white"]{stroke:white}
 .section-diagram{margin:8px 0;color:#e9f3fd}
@@ -339,7 +340,7 @@ const api={pack,read,toFragment,fromFragment,autoScale};if(typeof module!=='unde
 })(globalThis);
 </script>
 <script>(function(g){'use strict';
-const css='body{font:11pt/1.55 system-ui,sans-serif;background:#fff;color:#14273a}article{max-width:820px;margin:0 auto;padding:16px}h1{font-size:24pt;margin:0 0 4px}h2{font-size:14pt;margin:16px 0 4px}p{margin:5px 0}table{border-collapse:collapse;width:100%;margin:4px 0 10px}th,td{text-align:left;border:1px solid #b8c6d2;padding:5px;vertical-align:top}th{background:#eef4fa}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}li{break-inside:avoid;overflow-wrap:anywhere}figure{margin:8px 0;break-inside:avoid}svg{display:block;width:100%;max-height:170px}@page{size:A4;margin:12mm}';
+const css='body{font:11pt/1.55 system-ui,sans-serif;background:#fff;color:#14273a}article{max-width:820px;margin:0 auto;padding:16px}h1{font-size:24pt;margin:0 0 4px}h2{font-size:14pt;margin:16px 0 4px}p{margin:5px 0}table{border-collapse:collapse;width:100%;margin:4px 0 10px}th,td{text-align:left;border:1px solid #b8c6d2;padding:5px;vertical-align:top;overflow-wrap:anywhere}th{background:#eef4fa}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}li{break-inside:avoid;overflow-wrap:anywhere}figure{margin:8px 0;break-inside:avoid}svg{display:block;width:100%;max-height:170px}.report-section svg{background:#eef4fa;max-width:320px;margin-inline:auto}.report-section svg text{fill:#14273a}.report-section .section-axis{stroke:#694810;stroke-dasharray:5 4}.report-section .section-shape{fill:#d3e5f2;stroke:#183b60}.report-section .section-dimension{stroke:#30445c;fill:none}.report-section svg text{font:13px system-ui,sans-serif}@media print{article{padding:0}}@page{size:A4;margin:12mm}';
 const n=(v,d=5)=>Math.abs(v)<.5*10**(-d)?'0':v.toLocaleString('ja-JP',{maximumFractionDigits:d});
 function el(tag,t){const e=document.createElement(tag);if(t!=null)e.textContent=t;return e;}
 function table(head,rows){
@@ -369,38 +370,251 @@ function formulaSteps(m,section,r){
  }
  return steps;
 }
-function build(m,r,scene,scale,warning,baseline,aResult,clipId){
+function areaAndShear(m,force){
+ const {width:b,height:h,diameter:d=50,thickness:t=3,webThickness:tw=5,flangeThickness:tf=7}=m;
+ const B=n(b,4), H=n(h,4), T=n(t,4), D=n(d,4), W=n(tw,4), F=n(tf,4);
+ let area=b*h, areaFormula='b × h = '+B+' × '+H;
+ let coefficient=1.5, shearFormula='1.5 × |Q| / A';
+ let webArea=0, webFormula='';
+ if(m.section==='round'){
+  area=Math.PI*d**2/4;areaFormula='πd² / 4 = π × '+D+'² / 4';
+  coefficient=4/3;shearFormula='(4/3) × |Q| / A';
+ }else if(m.section==='tube'){
+  area=b*h-(b-2*t)*(h-2*t);
+  areaFormula='bh − (b − 2t)(h − 2t) = '+B+' × '+H+' − ('+B+' − 2 × '+T+') × ('+H+' − 2 × '+T+')';
+  webArea=2*t*(h-2*t);
+  webFormula='2t(h − 2t) = 2 × '+T+' × ('+H+' − 2 × '+T+')';
+ }else if(m.section==='hBeam'||m.section==='channel'){
+  area=2*b*tf+tw*(h-2*tf);
+  areaFormula='2bt_f + t_w(h − 2t_f) = 2 × '+B+' × '+F+' + '+W+' × ('+H+' − 2 × '+F+')';
+  webArea=tw*(h-2*tf);
+  webFormula='t_w(h − 2t_f) = '+W+' × ('+H+' − 2 × '+F+')';
+ }
+ const shear=webArea?force/webArea:coefficient*force/area;
+ const substitution=webArea?n(force,3)+' / '+n(webArea,2):
+  (coefficient===1.5?'1.5':'(4/3)')+' × '+n(force,3)+' / '+n(area,2);
+ return {
+  area:'A = '+areaFormula+' ≈ '+n(area,2)+' mm²',
+  shearValue:shear,
+  shear:'τmax '+(webArea?'（概算） ≈ |Q| / A_w':'= '+shearFormula)+' ≈ '+substitution+' ≈ '+n(shear,3)+' N/mm²（MPa）',
+  note:webArea?'ウェブ面積 A_w = '+webFormula+' ≈ '+n(webArea,2)+' mm²。ウェブに均等に作用すると仮定した平均せん断応力の概算です。局所的な最大応力や溝形鋼のねじりは含みません。':'',
+ };
+}
+function equilibrium(m,r){
+ const distance=x=>m.length*x/100;
+ let verticalLoad=0, clockwiseLoad=0;
+ for(const l of m.loads){
+  if(l.type==='moment'){clockwiseLoad+=l.force;continue;}
+  const spread=l.type==='spread';
+  const force=spread?l.force*distance(l.end-l.x):l.force;
+  verticalLoad+=force;
+  clockwiseLoad+=force*distance(spread?(l.x+l.end)/2:l.x);
+ }
+ const verticalReaction=r.reactions.reduce((sum,s)=>sum+s.up,0);
+ const clockwiseReaction=r.reactions.reduce((sum,s)=>sum+s.moment-s.up*distance(s.x),0);
+ const format=(values,unit)=>values.map(value=>n(value,8)+' '+unit);
+ return [
+  ['鉛直力（上向き正）',...format([-verticalLoad,verticalReaction,verticalReaction-verticalLoad],'kN')],
+  ['左端まわりのモーメント（時計回り正）',...format([clockwiseLoad,clockwiseReaction,clockwiseLoad+clockwiseReaction],'kN·m')]
+ ];
+}
+function referenceCase(m,section){
+ const [load]=m.loads;
+ if(m.loads.length!==1||load.force<=0)return null;
+ const supports=[...m.supports].sort((a,b)=>a.x-b.x);
+ const [left,right]=supports;
+ if(left?.x!==0||(supports.length!==1&&!(supports.length===2&&right.x===100&&left.type===right.type)))return null;
+ const cantilever=supports.length===1&&left.type==='fixed';
+ const fixed=supports.length===2&&left.type==='fixed';
+ const simple=supports.length===2&&left.type==='simple';
+ if(!cantilever&&!fixed&&!simple)return null;
+ const L=m.length*1000,E=m.e*1000,I=section.I,EI=E*I;
+ const a=L*load.x/100,b=L-a,P=load.force*1000,w=load.force,C=load.force*1e6;
+ const result=(name,expressions,reactions,moment,deflection)=>({name,expressions,reactions,moment:moment/1e6,deflection,inputs:
+  'L = '+n(L)+' mm、E = '+n(E)+' N/mm²、I ≈ '+n(I,2)+' mm⁴、'+
+  (load.type==='spread'?'w = '+n(w)+' N/mm':load.type==='moment'?'C = '+n(C)+' N·mm、a = '+n(a)+' mm、b = '+n(b)+' mm':'P = '+n(P)+' N、a = '+n(a)+' mm、b = '+n(b)+' mm')+'。'});
+ const v=x=>n(x,4), l=v(L), p=v(P), q=v(w), A=v(a), B=v(b), k='('+v(E)+' × '+v(I)+')';
+ if(load.type==='spread'&&load.x===0&&load.end===100){
+  if(cantilever)return result('片持ち・全長等分布荷重',[
+   'wL = '+q+' × '+l,'wL²/2 = '+q+' × '+l+'²/2','wL⁴/(8EI) = '+q+' × '+l+'⁴/(8 × '+k+')'
+  ],[w*L/1000],w*L**2/2,w*L**4/(8*EI));
+  const divisor=fixed?12:8, factor=fixed?1:5, numerator=fixed?'': '5 × ';
+  return result((fixed?'両端固定':'単純支持')+'・全長等分布荷重',[
+   'wL/2 = '+q+' × '+l+'/2（各支点）','wL²/'+divisor+' = '+q+' × '+l+'²/'+divisor,
+   numerator+'wL⁴/(384EI) = '+numerator+q+' × '+l+'⁴/(384 × '+k+')'
+  ],[w*L/2000,w*L/2000],w*L**2/divisor,factor*w*L**4/(384*EI));
+ }
+ if(load.type==='point'){
+  if(cantilever&&a>0)return result('片持ち・'+(a===L?'先端':'中間')+'集中荷重',[
+   'P = '+p,'Pa = '+p+' × '+A,'Pa²(3L − a)/(6EI) = '+p+' × '+A+'² × (3 × '+l+' − '+A+')/(6 × '+k+')'
+  ],[P/1000],P*a,P*a*a*(3*L-a)/(6*EI));
+  if((simple||fixed)&&load.x===50){
+   const mDen=fixed?8:4,dDen=fixed?192:48;
+   return result((fixed?'両端固定':'単純支持')+'・中央集中荷重',[
+    'P/2 = '+p+'/2（各支点）','PL/'+mDen+' = '+p+' × '+l+'/'+mDen,'PL³/('+dDen+'EI) = '+p+' × '+l+'³/('+dDen+' × '+k+')'
+   ],[P/2000,P/2000],P*L/mDen,P*L**3/(dDen*EI));
+  }
+  if(simple&&a>0&&b>0){
+   const s=Math.min(a,b), S=v(s);
+   return result('単純支持・任意位置集中荷重',[
+    '左 Pb/L = '+p+' × '+B+'/'+l+'、右 Pa/L = '+p+' × '+A+'/'+l,
+    'Pab/L = '+p+' × '+A+' × '+B+'/'+l,
+    'Ps(L² − s²)³ᐟ²/(9√3 LEI) = '+p+' × '+S+' × ('+l+'² − '+S+'²)³ᐟ²/(9√3 × '+l+' × '+k+')、s = min(a, b)'
+   ],[P*b/L/1000,P*a/L/1000],P*a*b/L,P*s*(L**2-s**2)**1.5/(9*Math.sqrt(3)*L*EI));
+  }
+ }
+ if(simple&&load.type==='moment'&&a>0&&b>0){
+  const constant=b*b/(2*L)-L/6;
+  const leftRoot=Math.sqrt(-2*L*constant),rightRoot=L-Math.sqrt(L*L-2*L*(a+constant));
+  const candidates=[a,leftRoot,rightRoot].filter((x,i)=>i===0||(i===1?x>=0&&x<=a:x>=a&&x<=L));
+  const displacement=x=>C/EI*(x**3/(6*L)-Math.max(0,x-a)**2/2+constant*x);
+  const x=candidates.reduce((best,value)=>Math.abs(displacement(value))>Math.abs(displacement(best))?value:best,a);
+  return result('単純支持・集中モーメント',[
+   '左 −C/L、右 +C/L = ±'+v(C)+'/'+l,
+   '|M|max = |C| × max(a, b)/L = '+v(C)+' × max('+A+', '+B+')/'+l,
+   '|v(x)| = |C/(EI) × [x³/(6L) − max(0,x − a)²/2 + (b²/(2L) − L/6)x]|、x ≈ '+v(x)+' mm を代入'
+  ],[-C/L/1000,C/L/1000],C*Math.max(a,b)/L,Math.abs(displacement(x)));
+ }
+ return null;
+}
+function appendComparison(article,m,r,section){
+ const example=referenceCase(m,section);
+ if(!example){article.append(el('p','この条件は公式集の代表ケースに当てはまりません。'));return;}
+ article.append(el('p',example.name+'。'+example.inputs));
+ const reactions=[...r.reactions].sort((a,b)=>a.x-b.x).map(s=>s.up);
+ const expected=[example.reactions,[example.moment],[example.deflection]];
+ const actual=[reactions,[Math.abs(r.maxMoment.moment)],[Math.abs(r.peak.def)]];
+ const units=['kN','kN·m','mm'];
+ const rows=['鉛直反力（左から）','最大曲げモーメントの絶対値','最大たわみの大きさ'].map((name,i)=>{
+  const values=items=>items.map(x=>n(x,3)).join(' ／ ')+' '+units[i];
+  const delta=actual[i].map((x,j)=>x-expected[i][j]);
+  return [name,example.expressions[i],values(expected[i]),values(actual[i]),delta.map(x=>n(x,8)).join(' ／ ')+' '+units[i]];
+ });
+ article.append(el('p',rows.every(row=>row[2]===row[3])?
+  '公式と数値計算は、表の表示桁で一致しています。':'公式と数値計算の差を下表に示します。'),
+  table(['項目','式と代入','公式','数値計算','差（数値 − 公式）'],rows));
+ if(m.supports.every(s=>s.type==='fixed')){
+  const fixed=m.supports.length===2;
+  const expectedMoments=fixed?[-example.moment,example.moment]:[-example.moment];
+  const actualMoments=[...r.reactions].sort((a,b)=>a.x-b.x).map(s=>s.moment);
+  const values=list=>list.map(x=>n(x,3)+' kN·m').join(' ／ ');
+  article.append(el('p','固定端の反力モーメント（左から）：上表の曲げモーメント絶対値に符号を適用。公式 '+values(expectedMoments)+'、数値計算 '+values(actualMoments)+'。'));
+ }
+ article.append(el('p','たわみの数値計算は評価点から最大値を求めるため、連続した公式解との差が出る場合があります。'));
+}
+function materialExample(e){
+ const metal=(name,yieldStress,source)=>({
+  name,bending:yieldStress/1.5,shear:yieldStress/(1.5*Math.sqrt(3)),
+  source:source+'。学習用の仮定として、曲げは耐力 ÷ 1.5、せん断は耐力 ÷ (1.5√3)（純せん断のミーゼス降伏条件）を使用。'
+ });
+ if(e===200)return metal('鋼材の例',245,'JIS G 3101、SS400、厚さ16 mm以下の降伏点または耐力の下限 245 MPa');
+ if(e===70)return metal('アルミニウム合金の例',240,'ASTM B221、6061-T6押出材の0.2%耐力 240 MPa の例（適用値は製品形状・寸法による）');
+ if(e===10)return {
+  name:'木材の例',bending:24*.8/1.3,shear:4*.8/1.3,
+  source:'EN 338のC24（曲げ・せん断の特性値は24・4 MPa）に、EN 1995-1-1の例として k_mod = 0.8、γ_M = 1.3 を適用（特性値 × 0.8 ÷ 1.3）。'
+ };
+ return null;
+}
+function reportPlot(m,r,key,peak,title,caption){
+ const figure=el('figure'), limit=Math.max(...r.points.map(p=>Math.abs(p[key])));
+ const plot=svg(figure,'svg',{viewBox:'0 0 500 140',role:'img','aria-label':title});
+ const x=p=>32+436*p.x/100;
+ const y=p=>61+(key==='def'?1:-1)*(limit?43*p[key]/limit:0);
+ line(plot,32,61,468,61,'#678299',1,'4 4');
+ svg(plot,'polyline',{points:r.points.map(p=>x(p)+','+y(p)).join(' '),stroke:'#1545a2','stroke-width':2,fill:'none'});
+ svg(plot,'circle',{cx:x(peak),cy:y(peak),r:4,fill:'#a94521'});
+ label(plot,32,132,'0 m','#14273a','start');
+ label(plot,468,132,n(m.length)+' m','#14273a','end');
+ const unit=key==='def'?' mm':key==='moment'?' kN·m':' kN';
+ label(plot,32,17,(key==='def'?'−':'＋')+n(limit,3)+unit,'#14273a','start');
+ label(plot,32,116,(key==='def'?'＋':'−')+n(limit,3)+unit,'#14273a','start');
+ figure.append(el('figcaption',title+' ／ '+caption));
+ return figure;
+}
+function build(m,r,scene,warning,baseline,aResult){
  const a=el('article');a.className='beam-report';
- const at=x=>n(m.length*x/100)+' m', section=Beam.section(m), extreme=(p,k,u)=>n(p[k])+' '+u+' / 左端から '+at(p.x)+(p.side==='left'?'（直前）':p.side==='right'?'（直後）':'');
- a.append(el('h1','梁の計算書'),el('p','はりの実験室 ／ 学習用　　作成：'+new Date().toLocaleString('ja-JP')));
- a.append(el('h2','1. モデルと入力条件'));
- const f=el('figure'), pic=scene.cloneNode(true);pic.removeAttribute('id');pic.removeAttribute('aria-labelledby');pic.querySelector('title')?.removeAttribute('id');pic.setAttribute('role','img');for(const h of pic.querySelectorAll('.hotspot')){h.removeAttribute('tabindex');h.removeAttribute('role');h.removeAttribute('aria-label');}
- const clip=pic.querySelector('clipPath');if(clip){clip.id=clipId;pic.querySelector('[clip-path]')?.setAttribute('clip-path','url(#'+clipId+')');}
- f.append(pic,el('figcaption','濃色：元の梁、青緑：Bのたわみ、桃色：Bの荷重。'+(baseline?'黄の点線：Aのたわみ。':'')+' たわみ目盛りは ±'+n(scale)+' mm（拡大表示）。'+(Math.abs(r.peak.def)>scale?' 図の表示範囲を超えています。':'')));a.append(f);
- a.append(table(['項目','設定'],[['梁長さ',n(m.length)+' m'],['断面',section.label],['ヤング率',n(m.e)+' GPa'],['断面二次モーメント I',n(section.I,2)+' mm⁴'],['断面係数 Z',n(section.Z,2)+' mm³'],['節点（位置）',m.nodes.map((v,i)=>'N'+(i+1)+' '+at(v.x)).join(' / ')||'追加の節点なし']]));
- a.append(table(['荷重','種類','位置（左端基準）','設定値（＋：力は下向き、モーメントは時計回り）'],m.loads.length?m.loads.map((l,i)=>['F'+(i+1),l.type==='point'?'集中荷重':l.type==='moment'?'集中モーメント':'等分布荷重',at(l.x)+(l.type==='spread'?' ～ '+at(l.end):''),n(l.force)+(l.type==='moment'?' kN·m':l.type==='point'?' kN':' kN/m')]):[['—','なし','—','—']]));
- a.append(el('h2','2. 計算結果'),table(['項目','結果'],[['最大たわみの大きさ（図の評価点での概算）',n(Math.abs(r.peak.def))+' mm / '+at(r.peak.x)+(Math.abs(r.peak.def)<.0000001?'（変位はほぼゼロ）':r.peak.def>0?'（下向き）':'（上向き）')],['絶対値最大の曲げモーメント',extreme(r.maxMoment,'moment','kN·m')],['絶対値最大のせん断力',extreme(r.maxShear,'shear','kN')],['最大曲げ応力の大きさ |M|/Z',extreme({...r.maxMoment,stress:Math.abs(r.maxMoment.moment)*1e6/section.Z},'stress','N/mm² (MPa)')+'（最外縁の概算・合否判定なし）'],['鉛直方向のつり合い（上向き反力合計 − 下向き荷重合計）',n(r.reactions.reduce((sum,s)=>sum+s.up,0)-r.total,8)+' kN']]));
- a.append(table(['支点','種類','位置','鉛直反力（＋は上向き）','固定端反力モーメント（＋は時計回り）'],r.reactions.map((s,i)=>['S'+(i+1),s.type==='fixed'?'固定':'単純支持',at(s.x),n(s.up)+' kN',s.type==='fixed'?n(s.moment)+' kN·m':'—'])));
- const steps=el('ul');steps.className='formula-steps';
- steps.append(...formulaSteps(m,section,r).map(step=>el('li',step)));
- a.append(el('h3','断面と曲げ応力の計算式'),steps,el('p','代入値の表示は丸めています。結果は丸める前の値から計算しています。'));
- a.append(el('p','実際の構造設計や安全判断には使用しないでください。'));
+ const at=x=>n(m.length*x/100)+' m', section=Beam.section(m);
+ const extreme=(p,k,u)=>n(p[k],3)+' '+u+' ／ 左端から '+at(p.x)+edge(p);
+ const material=materialExample(m.e);
+ const strength=areaAndShear(m,Math.abs(r.maxShear.shear)*1e3);
+ const formulas=formulaSteps(m,section,r);
+ const stress=Math.abs(r.maxMoment.moment)*1e6/section.Z;
+ const supportRows=m.supports.map((s,i)=>['S'+(i+1),at(s.x),s.type==='fixed'?'固定':'単純支持']);
+ const loadRows=m.loads.map((l,i)=>[
+  (l.type==='moment'?'M':'F')+(i+1),
+  l.type==='point'?'集中荷重':l.type==='moment'?'集中モーメント':'等分布荷重',
+  at(l.x)+(l.type==='spread'?' ～ '+at(l.end):''),
+  n(l.force)+(l.type==='point'?' kN':l.type==='moment'?' kN·m':' kN/m')
+ ]);
+ a.append(el('h1','梁の強度計算書（学習用）'),el('p','はりの実験室 ／ 作成日時：'+new Date().toLocaleString('ja-JP')),
+  el('h2','1. 計算の前提'),
+  el('p','線形弾性・微小変形・一定断面の Euler–Bernoulli 梁を剛性法で計算します。自重は荷重として入力した場合に含まれます。'),
+  el('p','力は下向き荷重と上向き反力、外力のモーメントは時計回りを正とします。曲げモーメントは下側引張が正で、せん断力は左側部分の切断面で下向きが正です。たわみは下向きを正として計算し、表では絶対値と向きを示します。'),
+  el('p','実際の構造設計や安全判断には使用しないでください。'),
+  el('h2','2. 計算条件'),
+  table(['項目','設定'],[['梁長さ L',n(m.length)+' m'],['材質設定',material?material.name+'（ヤング率による表示）':'任意のヤング率（材質未指定）'],['ヤング率 E',n(m.e)+' GPa'],['断面と寸法',section.label],
+   ['節点',m.nodes.map((v,i)=>'N'+(i+1)+' '+at(v.x)).join(' ／ ')||'追加なし']]),
+  table(['支点','左端から','種類'],supportRows),
+  table(['荷重','種類','左端から','設定値'],loadRows.length?loadRows:[['—','なし','—','—']]));
+ const crossSection=el('figure');crossSection.className='section-diagram report-section';
+ drawSection(crossSection,m,true);a.append(crossSection);
+ a.append(el('h2','3. 断面性能'),
+  table(['項目','式・代入・結果'],[['断面積 A',strength.area],['断面二次モーメント I',formulas[0]],['断面係数 Z',formulas[1]]]),
+  el('p','b は幅、h は高さ、d は直径、t は肉厚、t_w はウェブ厚、t_f はフランジ厚です。代入値を丸めて表示し、結果は丸める前の値で計算しています。'),
+  el('h2','4. 結果'),
+  table(['項目','結果'],[
+   ['最大たわみの大きさ',n(Math.abs(r.peak.def),3)+' mm ／ 左端から '+at(r.peak.x)+(Math.abs(r.peak.def)<1e-8?'（ほぼゼロ）':r.peak.def>0?'（下向き）':'（上向き）')],
+   ['たわみ比',describeDeflectionRatio(m.length,r.peak.def)+' 学習用の目安です。実際の許容たわみは用途・規格で決まります。'],
+   ['絶対値最大の曲げモーメント',extreme(r.maxMoment,'moment','kN·m')],
+   ['絶対値最大のせん断力',extreme(r.maxShear,'shear','kN')]
+  ]),
+  table(['支点','左端から','鉛直反力','反力モーメント'],r.reactions.map((s,i)=>['S'+(i+1),at(s.x),n(s.up,3)+' kN',s.type==='fixed'?n(s.moment,3)+' kN·m':'—'])),
+  el('h3','つり合いの確認'),
+  table(['成分','荷重合計','反力合計','残差（荷重＋反力）'],equilibrium(m,r)),
+  el('p','等分布荷重の合力は載荷区間の中央に作用するものとして集計し、集中モーメントと固定端の反力モーメントも含めています。'));
  if(warning)a.append(el('p','表示上の注意：'+warning));
  if(baseline&&aResult){
   const v=Math.abs(aResult.peak.def), u=Math.abs(r.peak.def), delta=u-v;
-  a.append(el('h2','3. A/B比較'),table(['項目','A：比較元','B：現在'],[
+  a.append(el('h3','A/B比較'),table(['項目','A：比較元','B：現在'],[
    ['梁長さ',n(baseline.length)+' m',n(m.length)+' m'],
    ['断面',Beam.section(baseline).label,section.label],
    ['ヤング率',n(baseline.e)+' GPa',n(m.e)+' GPa'],
    ['最大たわみの大きさ',n(v)+' mm',n(u)+' mm']
-  ]),el('p','B−A：'+n(delta)+' mm'+(v>1e-8?'（'+n(delta/v*100,2)+'%）':'（Aがゼロのため変化率なし）')));
-  const labelPos=x=>n(baseline.length*x/100)+' m';
-  a.append(table(['Aの入力','位置・設定値'],[
-   ...baseline.supports.map((q,i)=>['支点 S'+(i+1),labelPos(q.x)+' ／ '+(q.type==='fixed'?'固定':'単純支持')]),
-   ...baseline.loads.map((q,i)=>['荷重 '+(i+1),labelPos(q.x)+(q.type==='spread'?' ～ '+labelPos(q.end):'')+' ／ '+n(q.force)+(q.type==='moment'?' kN·m':q.type==='spread'?' kN/m':' kN')])
+  ]),el('p','B−A：'+n(delta)+' mm'+(v>1e-8?'（'+n(delta/v*100,2)+'%）':'（Aがゼロのため変化率なし）')),
+  table(['Aの入力','位置・設定値'],[
+   ...baseline.supports.map((q,i)=>['支点 S'+(i+1),n(baseline.length*q.x/100)+' m ／ '+(q.type==='fixed'?'固定':'単純支持')]),
+   ...baseline.loads.map((q,i)=>['荷重 '+(i+1),n(baseline.length*q.x/100)+' m'+(q.type==='spread'?' ～ '+n(baseline.length*q.end/100)+' m':'')+' ／ '+n(q.force)+(q.type==='moment'?' kN·m':q.type==='spread'?' kN/m':' kN')])
   ]));
  }
- a.append(el('h2',(baseline&&aResult?'4. ':'3. ')+'計算方法と適用範囲'),el('p','梁を支点・荷重位置・節点で区切り、Euler–Bernoulli梁の剛性法で変位を求めました。単純支持は上下移動を拘束し、固定は上下移動と回転を拘束します。'),el('p','直線・一定断面・線形弾性・微小変形の学習用モデルです。自重は自動で含みません。材料の破壊、座屈、接合部などの安全性は評価していません。'));
+ a.append(el('h2','5. 応力の照査（学習用）'),
+  table(['項目','計算式・結果','発生位置'],[
+   ['最大曲げ応力',formulas[2],Math.abs(r.maxMoment.moment)>1e-10?'左端から '+at(r.maxMoment.x)+edge(r.maxMoment):'位置の特定なし'],
+   ['最大せん断応力',strength.shear,Math.abs(r.maxShear.shear)>1e-10?'左端から '+at(r.maxShear.x)+edge(r.maxShear):'位置の特定なし']
+  ]));
+ if(strength.note)a.append(el('p',strength.note));
+ a.append(el('h3','材料強度の参考値と比率'));
+ if(material){
+  a.append(el('p',material.name+' ／ '+material.source),
+   table(['応力','許容応力の目安','参考利用率（応力 ÷ 目安値）'],[
+    ['曲げ σ',n(material.bending,2)+' N/mm²',n(stress/material.bending*100,2)+'%'],
+    ['せん断 τ',n(material.shear,2)+' N/mm²',n(strength.shearValue/material.shear*100,2)+'%']
+   ]));
+ }else a.append(el('p','任意のヤング率から材種や強度を特定できないため、参考値と比率は表示しません。'));
+ a.append(el('p','ヤング率をもとに例を示しています。実際の許容値は規格・材種・寸法・荷重条件などで決まります。この比率で安全性を判定できません。'),
+  el('h2','6. 公式との照合'));
+ appendComparison(a,m,r,section);
+ a.append(el('h2','7. 図'));
+ const f=el('figure'),pic=scene.cloneNode(true);
+ pic.removeAttribute('id');pic.removeAttribute('aria-labelledby');pic.setAttribute('role','img');pic.setAttribute('aria-label','梁のモデル図');
+ pic.querySelector('title')?.remove();
+ pic.querySelector('defs')?.remove();pic.querySelector('[clip-path]')?.remove();
+ for(const node of pic.querySelectorAll('.hotspot')){
+  node.removeAttribute('class');node.removeAttribute('tabindex');node.removeAttribute('role');node.removeAttribute('aria-label');
+ }
+ f.append(pic,el('figcaption','梁のモデル図。S は支点、F は荷重、M は集中モーメントです。位置と大きさは「計算条件」の一覧に対応します。'));
+ a.append(f,reportPlot(m,r,'def',r.peak,'たわみ図',extreme(r.peak,'def','mm')+'（下向き正・拡大表示）'),
+  reportPlot(m,r,'moment',r.maxMoment,'曲げモーメント図',extreme(r.maxMoment,'moment','kN·m')),
+  reportPlot(m,r,'shear',r.maxShear,'せん断力図',extreme(r.maxShear,'shear','kN')));
  return a;
 }
 const html=a=>'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>梁の計算書</title><style>'+css+'</style><body>'+a.outerHTML+'</body></html>';
@@ -751,14 +965,14 @@ $('scale').onchange=e=>{scale=Number(e.target.value);update();};
 let currentReport=null;
 document.querySelectorAll('[data-report]').forEach(btn=>btn.onclick=()=>{
  if(!latest){$('warning').hidden=false;$('warning').textContent='計算が成立する条件で、計算書を出力できます。';$('warning').scrollIntoView({block:'nearest'});return;}
- currentReport=buildCurrentReport('preview-clip');
+ currentReport=buildCurrentReport();
  $('reportContent').replaceChildren(currentReport);$('reportDialog').showModal();
 });
-function buildCurrentReport(clipId){
- return BeamReport.build(model,latest,$('scene'),effectiveScale,$('warning').hidden?'':$('warning').textContent,baseline,aResult,clipId);
+function buildCurrentReport(){
+ return BeamReport.build(model,latest,$('scene'),$('warning').hidden?'':$('warning').textContent,baseline,aResult);
 }
 window.addEventListener('beforeprint',()=>{
- $('printReport').replaceChildren(latest?buildCurrentReport('print-clip'):dom('p','有効な計算結果がある状態で印刷してください。'));
+ $('printReport').replaceChildren(latest?buildCurrentReport():dom('p','有効な計算結果がある状態で印刷してください。'));
 });
 $('reportClose').onclick=()=>$('reportDialog').close();
 $('reportPrint').onclick=()=>{if(currentReport)window.print();};
